@@ -1,0 +1,26 @@
+name: Ошибка / Невозможно выполнить штатно
+description: Ошибка тулкита, КОМПАС-API или отсутствие штатной возможности
+labels: ["bug", "ai-reported"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Что произошло
+      description: Кратко опишите проблему/что не получилось сделать штатно
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Шаги/минимальный пример
+      description: Код, координаты, JSON операции или ссылки на файлы
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ожидаемое поведение
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Диагностика
+      description: Вывод `python feedback.py diagnose` и хвост логов (без секретов)
+      render: text

@@ -211,3 +211,14 @@ run(d.dump())
 - `drv.exe` возвращает `ops ok=N fail=M`; при ошибке штриховки — `fail hatch: no closed contour at x,y` (не замкнут контур или внутри основная линия).
 - `apidrv` печатает `dims placed / tols placed / leaders placed / roughs placed / positions placed / cutlines placed`.
 - Если KOMPAS не найден — проверьте, что он запущен и зарегистрирован COM (`KOMPAS.Application.5` / `.7`).
+
+
+## Обратная связь: issue или PR при невозможности сделать штатно
+
+Если API КОМПАС не позволяет штатный объект, тулкит не умеет нужную операцию или возникает ошибка, которую не удалось воспроизвести/исправить:
+
+1. Соберите минимальное описание, шаги, ожидаемый результат и лог (например, `_build/run.log`).
+2. Проверьте тело issue: `python feedback.py issue --title "..." --description "..." --steps "..." --expected "..." --log _build/run.log --dry-run`.
+3. Создайте issue: `python feedback.py issue --title "..." --description "..." --log _build/run.log` (при отсутствии `gh` скрипт печатает prefilled URL).
+4. Если проблему можно исправить в тулките — сделайте ветку и PR: `python feedback.py pr --title "fix: ..." --description "..." --branch ai/fix-topic --tests "python -m unittest discover -s tests -v"`.
+5. Не добавляйте AI/бот-трейлеры в коммиты и PR; автор — `git config` владельца. Секреты и домашние пути `feedback.py` маскирует автоматически.

@@ -10,7 +10,7 @@
   <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/releases/latest"><img src="https://img.shields.io/github/v/release/Faferer/Kompas-Drawing-Toolkit?style=flat-square&label=release&labelColor=080d0b&color=16a34a" alt="Release"></a>
   <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Faferer/Kompas-Drawing-Toolkit/ci.yml?branch=main&style=flat-square&label=ci%20tests&labelColor=080d0b&color=16a34a" alt="CI Tests"></a>
   <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/stargazers"><img src="https://img.shields.io/github/stars/Faferer/Kompas-Drawing-Toolkit?style=flat-square&label=stars&labelColor=080d0b&color=0d1612" alt="GitHub Stars"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0d1612?style=flat-square&labelColor=080d0b" alt="MIT License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-16a34a?style=flat-square&labelColor=080d0b" alt="GPL-3.0-or-later"></a>
   <img src="https://img.shields.io/badge/KOMPAS--3D-v24%2Fv25-0d1612?style=flat-square&labelColor=080d0b&color=16a34a" alt="KOMPAS-3D">
 </p>
 
@@ -175,6 +175,23 @@ dotnet run --project apidrv\apidrv.csproj --no-build -- dims _build\apidrv.json
 
 </details>
 
+## Обратная связь и PR для ИИ
+
+Если тулкит не может выполнить операцию штатным способом или КОМПАС вернул ошибку API — не обходите это молча костылём. Сформируйте issue или PR с диагностикой через `feedback.py` (он маскирует домашние пути и токены, прикладывает версию, ОС, Python/.NET, состояние драйверов и хвост логов):
+
+```powershell
+# 1) Предпросмотр тела issue — ничего не создаёт
+python feedback.py issue --title "Hatch fails on arc contour" --description "..." --steps "..." --expected "..." --log _build/run.log --dry-run
+
+# 2) Создать issue (если gh авторизован; иначе печатается prefilled URL)
+python feedback.py issue --title "..." --description "..." --log _build/run.log
+
+# 3) Если есть исправление — ветка, коммит и PR
+python feedback.py pr --title "fix: ..." --description "..." --branch ai/fix-hatch --tests "python -m unittest discover -s tests -v"
+```
+
+Правила для ИИ-агентов лежат в [AGENTS.md](AGENTS.md), шаблоны issue/PR — в `.github/`. Пришлите ссылку на созданный issue/PR в ответе пользователю.
+
 ## Ограничения версии 0.1
 
 - Для API5/API7 нужны interop-сборки из установленного КОМПАС (`Interop.Kompas6API5.dll`, `Interop.Kompas6Constants.dll`, `Interop.KompasAPI7.dll`); путь по умолчанию `F:\kompas`, переопределяется свойством `KompasDir`.
@@ -185,6 +202,6 @@ dotnet run --project apidrv\apidrv.csproj --no-build -- dims _build\apidrv.json
 
 ## Лицензия и благодарности
 
-Код тулкита распространяется по лицензии **MIT** ([LICENSE](LICENSE)). Зависимость [Kompas3D-MCP](https://github.com/SergeySklyarov/Kompas3D-MCP) распространяется отдельно по MIT/Apache-2.0 и не входит в этот репозиторий. КОМПАС-3D и его SDK принадлежат АО «АСКОН».
+Код тулкита распространяется по лицензии **GNU GPL v3.0 или более поздней (GPL-3.0-or-later)** — см. [LICENSE](LICENSE). При распространении производных версий исходный код должен оставаться доступным под той же лицензией. Зависимость [Kompas3D-MCP](https://github.com/SergeySklyarov/Kompas3D-MCP) распространяется отдельно по MIT/Apache-2.0 и не входит в этот репозиторий. КОМПАС-3D и его SDK принадлежат АО «АСКОН».
 
 Справка для ИИ: [`llms.txt`](llms.txt) · [`llms-full.txt`](llms-full.txt)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- Лицензия переведена на GNU GPL v3.0-or-later (`LICENSE`).
+- Добавлен `feedback.py`: issue/PR с санитизацией путей и токенов, диагностикой, prefilled URL, `--dry-run`.
+- Добавлены `AGENTS.md`, шаблоны issue/PR, тесты feedback; документация обновлена под обратную связь ИИ.
+
 ## 0.1.1 — 2026-12-19
 
 - Position leaders: endpoint dot moved **inside** part contours (GOST 2.109 clarity on assemblies).

@@ -1,3 +1,5 @@
+# Kompas Drawing Toolkit — full context
+
 <p align="center">
   <img src="assets/readme-banner.png" alt="Kompas Drawing Toolkit" width="100%">
 </p>
@@ -10,7 +12,7 @@
   <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/releases/latest"><img src="https://img.shields.io/github/v/release/Faferer/Kompas-Drawing-Toolkit?style=flat-square&label=release&labelColor=080d0b&color=16a34a" alt="Release"></a>
   <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Faferer/Kompas-Drawing-Toolkit/ci.yml?branch=main&style=flat-square&label=ci%20tests&labelColor=080d0b&color=16a34a" alt="CI Tests"></a>
   <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/stargazers"><img src="https://img.shields.io/github/stars/Faferer/Kompas-Drawing-Toolkit?style=flat-square&label=stars&labelColor=080d0b&color=0d1612" alt="GitHub Stars"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0d1612?style=flat-square&labelColor=080d0b" alt="MIT License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-16a34a?style=flat-square&labelColor=080d0b" alt="GPL-3.0-or-later"></a>
   <img src="https://img.shields.io/badge/KOMPAS--3D-v24%2Fv25-0d1612?style=flat-square&labelColor=080d0b&color=16a34a" alt="KOMPAS-3D">
 </p>
 
@@ -175,6 +177,23 @@ dotnet run --project apidrv\apidrv.csproj --no-build -- dims _build\apidrv.json
 
 </details>
 
+## Обратная связь и PR для ИИ
+
+Если тулкит не может выполнить операцию штатным способом или КОМПАС вернул ошибку API — не обходите это молча костылём. Сформируйте issue или PR с диагностикой через `feedback.py` (он маскирует домашние пути и токены, прикладывает версию, ОС, Python/.NET, состояние драйверов и хвост логов):
+
+```powershell
+# 1) Предпросмотр тела issue — ничего не создаёт
+python feedback.py issue --title "Hatch fails on arc contour" --description "..." --steps "..." --expected "..." --log _build/run.log --dry-run
+
+# 2) Создать issue (если gh авторизован; иначе печатается prefilled URL)
+python feedback.py issue --title "..." --description "..." --log _build/run.log
+
+# 3) Если есть исправление — ветка, коммит и PR
+python feedback.py pr --title "fix: ..." --description "..." --branch ai/fix-hatch --tests "python -m unittest discover -s tests -v"
+```
+
+Правила для ИИ-агентов лежат в [AGENTS.md](AGENTS.md), шаблоны issue/PR — в `.github/`. Пришлите ссылку на созданный issue/PR в ответе пользователю.
+
 ## Ограничения версии 0.1
 
 - Для API5/API7 нужны interop-сборки из установленного КОМПАС (`Interop.Kompas6API5.dll`, `Interop.Kompas6Constants.dll`, `Interop.KompasAPI7.dll`); путь по умолчанию `F:\kompas`, переопределяется свойством `KompasDir`.
@@ -185,7 +204,7 @@ dotnet run --project apidrv\apidrv.csproj --no-build -- dims _build\apidrv.json
 
 ## Лицензия и благодарности
 
-Код тулкита распространяется по лицензии **MIT** ([LICENSE](LICENSE)). Зависимость [Kompas3D-MCP](https://github.com/SergeySklyarov/Kompas3D-MCP) распространяется отдельно по MIT/Apache-2.0 и не входит в этот репозиторий. КОМПАС-3D и его SDK принадлежат АО «АСКОН».
+Код тулкита распространяется по лицензии **GNU GPL v3.0 или более поздней (GPL-3.0-or-later)** — см. [LICENSE](LICENSE). При распространении производных версий исходный код должен оставаться доступным под той же лицензией. Зависимость [Kompas3D-MCP](https://github.com/SergeySklyarov/Kompas3D-MCP) распространяется отдельно по MIT/Apache-2.0 и не входит в этот репозиторий. КОМПАС-3D и его SDK принадлежат АО «АСКОН».
 
 Справка для ИИ: [`llms.txt`](llms.txt) · [`llms-full.txt`](llms-full.txt)
 
@@ -407,6 +426,17 @@ run(d.dump())
 - Если KOMPAS не найден — проверьте, что он запущен и зарегистрирован COM (`KOMPAS.Application.5` / `.7`).
 
 
+## Обратная связь: issue или PR при невозможности сделать штатно
+
+Если API КОМПАС не позволяет штатный объект, тулкит не умеет нужную операцию или возникает ошибка, которую не удалось воспроизвести/исправить:
+
+1. Соберите минимальное описание, шаги, ожидаемый результат и лог (например, `_build/run.log`).
+2. Проверьте тело issue: `python feedback.py issue --title "..." --description "..." --steps "..." --expected "..." --log _build/run.log --dry-run`.
+3. Создайте issue: `python feedback.py issue --title "..." --description "..." --log _build/run.log` (при отсутствии `gh` скрипт печатает prefilled URL).
+4. Если проблему можно исправить в тулките — сделайте ветку и PR: `python feedback.py pr --title "fix: ..." --description "..." --branch ai/fix-topic --tests "python -m unittest discover -s tests -v"`.
+5. Не добавляйте AI/бот-трейлеры в коммиты и PR; автор — `git config` владельца. Секреты и домашние пути `feedback.py` маскирует автоматически.
+
+
 ---
 
 # Как чертить «по красоте» — рекомендации для ИИ и людей
@@ -532,20 +562,40 @@ run(d.dump())
 - [ ] Экспортирован PNG и проверен глазами; PID/черновики не попали в финальный файл.
 
 
+## Если штатно сделать нельзя
+
+Если для задачи нет штатного объекта/API, а обходной путь — костыль, зафиксируйте это как issue, а не оставляйте молча:
+
+```powershell
+python feedback.py issue --title "Нужен штатный объект/API: ..." --description "Что требовалось, что пробовали, ошибка API" --log _build/run.log --dry-run
+python feedback.py issue --title "..." --description "..." --log _build/run.log
+```
+
+Если получилось добавить поддержку в тулкит — пришлите PR (`python feedback.py pr ...`) с тестом/демо и обновлённым `DRAWING_GUIDE.md`.
+
+
 ---
 
-# Changelog
+# AGENTS.md — Kompas Drawing Toolkit
 
-## 0.1.1 — 2026-12-19
+Навигация: `dlib.py` — геометрия/штриховка (API5), `apidrv/DimsBuilder.cs` — размеры/допуски/шероховатость/позиции/линии сечения/настройки листа (API7), `feedback.py` — issue/PR с диагностикой, `docs/DRAWING_GUIDE.md` — правила черчения и чек-лист, `docs/HOWTO.md` — установка и JSON-форматы.
 
-- Position leaders: endpoint dot moved **inside** part contours (GOST 2.109 clarity on assemblies).
-- `apidrv`: multi-point branches via `IBranchs.AddBranch`; `nominal` override for scaled views.
-- Removed legacy manual helpers from `dlib.py`; synced docs/examples/screenshots.
-- Added `docs/DRAWING_GUIDE.md` — AI/human drawing rules, hatching scheme, layout checklist.
-- Fixed title block author cells and sheet numbering in example drawings.
+## Если что-то невозможно или сломалось
 
-## 0.1.0 — 2026-12-19
+1. Сначала проверьте, нет ли штатного способа в `docs/HOWTO.md` и `docs/DRAWING_GUIDE.md`; не заменяйте штатный объект ручными линиями молча.
+2. Если API КОМПАС не поддерживает нужное, тулкит падает или операция не воспроизводится:
+   - Соберите короткое описание, шаги, ожидание/факт и путь к логу.
+   - Сформируйте issue:
+     ```powershell
+     python feedback.py issue --title "Кратко о проблеме" --description "..." --steps "..." --expected "..." --log _build/run.log --dry-run
+     python feedback.py issue --title "Кратко о проблеме" --description "..." --steps "..." --expected "..." --log _build/run.log
+     ```
+   - Приложите полученную ссылку на issue в финальном ответе пользователю.
+3. Если можете исправить тулкит — сделайте ветку и PR:
+   ```powershell
+   python feedback.py pr --title "fix: ..." --description "..." --branch ai/fix-... --tests "python -m unittest discover -s tests -v"
+   ```
+4. Не коммитьте секреты/домашние пути и не добавляйте AI/бот-трейлеры (`Co-authored-by`, `Generated-by` и т. п.) — автор берётся из `git config`, `feedback.py` маскирует пути и токены.
 
-- First public release: native KOMPAS API5/API7 drawing toolkit (hatch, roughness, dimensions,
-  tolerances, positions, cut lines, document settings), Python wrapper, KompasMCP integration,
-  examples, tests, CI, docs.
+## Лицензия
+Проект распространяется под GNU GPL v3.0-or-later (`LICENSE`). Производные версии должны распространяться под той же лицензией с доступным исходным кодом.

@@ -1,20 +1,13 @@
 # Kompas Drawing Toolkit
 
-> Нативная автоматизация чертежей КОМПАС-3D на Python + C# (API5/API7).
-> Репозиторий: https://github.com/Faferer/Kompas-Drawing-Toolkit
-> Релиз: https://github.com/Faferer/Kompas-Drawing-Toolkit/releases
+> Native KOMPAS-3D drawing automation: Python + C# API5/API7 drivers.
+> Лицензия: GPL-3.0-or-later. Репозиторий: https://github.com/Faferer/Kompas-Drawing-Toolkit
+> Демо: examples/demo.py | Установка: docs/HOWTO.md | Правила черчения: docs/DRAWING_GUIDE.md
+> Если штатно сделать нельзя — сформируй issue/PR: `python feedback.py issue ...` / `python feedback.py pr ...` (см. AGENTS.md).
 
-## Файлы
-- README.md — описание и быстрый старт
-- docs/HOWTO.md — API, JSON-схемы, примеры
-- docs/DRAWING_GUIDE.md — правила черчения «по красоте» и ГОСТ-чек-лист
-- examples/demo.py — рабочий пример
-- dlib.py, ks.py, drv/, apidrv/ — ядро
-
-## Ключевые правила для ИИ
-- Только штатные объекты: IRough, IPositionLeader (точка ВНУТРИ детали), ICutLine, native hatch.
-- У линейных размеров точки на одной координате; для масштабированных видов — nominal.
-- Штриховка: 45°/2,5 основной; 135°/1,5 смежный; 135°/1,0 шпонка; 45°/2,0 поля допусков.
-- Подшипники — ГОСТ 2.420-69; колесо — ГОСТ 2.402-68.
-- Фамилии — в ячейках Разраб./Пров.; лист/листов — через IDrawingDocumentSettings.
-- Без Unicode-минуса − (только -).
+## Docs
+- [README.md](README.md): обзор, установка, скриншоты
+- [docs/HOWTO.md](docs/HOWTO.md): API, JSON-форматы, драйверы
+- [docs/DRAWING_GUIDE.md](docs/DRAWING_GUIDE.md): ГОСТ, штриховка, позиции, чек-лист «по красоте»
+- [AGENTS.md](AGENTS.md): правила для ИИ-агентов, включая issue/PR при блокировке
+- [CHANGELOG.md](CHANGELOG.md)
