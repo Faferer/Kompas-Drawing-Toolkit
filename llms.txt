@@ -1,24 +1,20 @@
 # Kompas Drawing Toolkit
 
-> Программное построение чертежей в КОМПАС-3D (v24/v25) на штатных объектах API5/API7.
-> Python-слой `dlib.py`/`ks.py`, C#-драйверы `drv` (API5) и `apidrv` (API7).
+> Нативная автоматизация чертежей КОМПАС-3D на Python + C# (API5/API7).
+> Репозиторий: https://github.com/Faferer/Kompas-Drawing-Toolkit
+> Релиз: https://github.com/Faferer/Kompas-Drawing-Toolkit/releases
 
-## Документация
-- README: https://github.com/Faferer/Kompas-Drawing-Toolkit/blob/main/README.md
-- HOWTO (рус.): https://github.com/Faferer/Kompas-Drawing-Toolkit/blob/main/docs/HOWTO.md
-- Полная справка для LLM: https://github.com/Faferer/Kompas-Drawing-Toolkit/blob/main/llms-full.txt
+## Файлы
+- README.md — описание и быстрый старт
+- docs/HOWTO.md — API, JSON-схемы, примеры
+- docs/DRAWING_GUIDE.md — правила черчения «по красоте» и ГОСТ-чек-лист
+- examples/demo.py — рабочий пример
+- dlib.py, ks.py, drv/, apidrv/ — ядро
 
-## Ключевое
-- Нативная штриховка: `ksMakeEncloseContoursEx(forHatch=true)` + `ksHatchByParam`
-- Шероховатость: API7 `IRough` / `IRoughParams` (`view.Roughs.Add()`)
-- Размеры/допуски: `IDimension` / `ITolerance`
-- Позиции: `IPositionLeader` (тип 21); выноски: `ILeader` (тип 20)
-- Линии сечения: `ICutLine` + стиль `осевая`
-- Окружности/дуги: `ksCircle` / `ksArcByAngle`
-- Основная надпись и листы: `IStamp`, `IDrawingDocumentSettings`
-
-## Быстрый старт
-1. `dotnet build drv\drv.csproj -c Debug`
-2. `dotnet build apidrv\apidrv.csproj -c Debug`
-3. Установить KompasMCP (https://github.com/SergeySklyarov/Kompas3D-MCP) в `tools\mcp`
-4. `python examples\demo.py`
+## Ключевые правила для ИИ
+- Только штатные объекты: IRough, IPositionLeader (точка ВНУТРИ детали), ICutLine, native hatch.
+- У линейных размеров точки на одной координате; для масштабированных видов — nominal.
+- Штриховка: 45°/2,5 основной; 135°/1,5 смежный; 135°/1,0 шпонка; 45°/2,0 поля допусков.
+- Подшипники — ГОСТ 2.420-69; колесо — ГОСТ 2.402-68.
+- Фамилии — в ячейках Разраб./Пров.; лист/листов — через IDrawingDocumentSettings.
+- Без Unicode-минуса − (только -).

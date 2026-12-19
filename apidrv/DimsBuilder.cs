@@ -82,6 +82,11 @@ static class DimsBuilder
             }
 
             if (e.TryGetProperty("sign", out var sg)) txt.Sign = sg.GetInt32();
+            if (e.TryGetProperty("nominal", out var nm))
+            {
+                txt.AutoNominalValue = false;
+                txt.NominalValue = nm.GetDouble();
+            }
 
             var tol = s(e, "tol");
             bool hasDev = e.TryGetProperty("hi", out _);
@@ -143,7 +148,21 @@ static class DimsBuilder
                 {
                     br.X0 = g(e, "x");
                     br.Y0 = g(e, "y");
-                    br.AddBranchByPoint(0, g(e, "x2"), g(e, "y2"));
+                    if (e.TryGetProperty("points", out var lpts))
+                    {
+                        var flat = new List<double>();
+                        foreach (var p in lpts.EnumerateArray())
+                        {
+                            flat.Add(p[0].GetDouble());
+                            flat.Add(p[1].GetDouble());
+                        }
+                        if (flat.Count == 2) br.AddBranchByPoint(0, flat[0], flat[1]);
+                        else br.AddBranch(0, flat.ToArray());
+                    }
+                    else
+                    {
+                        br.AddBranchByPoint(0, g(e, "x2"), g(e, "y2"));
+                    }
                 }
                 if (e.TryGetProperty("shelf", out var shf)) ld.ShelfDirection = (ksShelfDirectionEnum)shf.GetInt32();
                 if (e.TryGetProperty("arrow", out var arw)) ((IBaseLeader)ld).ArrowType = (ksArrowEnum)arw.GetInt32();
@@ -221,16 +240,14 @@ static class DimsBuilder
                 int idx = 0;
                 foreach (var p in e.GetProperty("branches").EnumerateArray())
                 {
-                    double px = 0, py = 0;
-                    int pi = 0;
+                    var flat = new List<double>();
                     foreach (var pt in p.EnumerateArray())
                     {
-                        double x = pt[0].GetDouble(), y = pt[1].GetDouble();
-                        if (pi == 0) { px = x; py = y; }
-                        else { px = x; py = y; }
-                        pi++;
+                        flat.Add(pt[0].GetDouble());
+                        flat.Add(pt[1].GetDouble());
                     }
-                    br.AddBranchByPoint(idx, px, py);
+                    if (flat.Count == 2) br.AddBranchByPoint(idx, flat[0], flat[1]);
+                    else if (flat.Count > 2) br.AddBranch(idx, flat.ToArray());
                     idx++;
                 }
                 ((IDrawingObject)obj).Update();

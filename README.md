@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>Русский</strong> · <a href="README.en.md">English</a> · <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/releases/latest">Скачать релиз</a> · <a href="docs/HOWTO.md">Документация</a> · <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/issues/new">Issues</a>
+  <strong>Русский</strong> · <a href="README.en.md">English</a> · <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/releases/latest">Скачать релиз</a> · <a href="docs/HOWTO.md">Документация</a> · <a href="docs/DRAWING_GUIDE.md">Рекомендации по черчению</a> · <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/issues/new">Issues</a>
 </p>
 
 <p align="center">
@@ -50,7 +50,7 @@
 | Штриховка | `ksMakeEncloseContoursEx(forHatch=true)` + `ksHatchByParam` (API5) | сечения вала, все детали сборки, поля допусков |
 | Шероховатость | `view.Roughs.Add()` → `IRough` / `IRoughParams` (API7) | знаки `Ra`, угол 90°/−90° |
 | Размеры и допуски | `IDimension` + `IDimensionText`, `ITolerance`, отклонения | линейные, диаметральные, посадки |
-| Позиции | `IPositionLeader` (тип 21) | номера позиций с точками на контуре |
+| Позиции | `IPositionLeader` (тип 21) | номера позиций; точка ставится внутри контура детали (не на границе) |
 | Выноски | `ILeader` (тип 20) | резьба, сварка, примечания |
 | Линии сечения | `ICutLine` (толстые концы + стрелки), тело — штатный стиль `осевая` | стрелки и обозначения разрезов |
 | Окружности и дуги | `ksCircle`, `ksArcByAngle` | пазы, окружности сечений, скругления |
@@ -87,7 +87,7 @@
 
 **Шероховатость.** API7 `IRough`: нативный знак с полкой и текстом, вращение через `Angle` (90° — верхняя поверхность, −90°/270° — нижняя, 180° — разворот). Старый самодельный знак из двух линий не используется.
 
-**Позиции и выноски.** API7 `IPositionLeader` (тип 21) — точки на контуре и полки; `ILeader` — обычные линии-выноски с текстом на полке и стрелкой. Поддерживаются несколько ответвлений.
+**Позиции и выноски.** API7 `IPositionLeader` (тип 21) — точки внутри деталей и полки; ветви с изломом; `ILeader` — обычные линии-выноски с текстом на полке и стрелкой. Поддерживаются несколько ответвлений.
 
 **Линии сечения.** API7 `ICutLine`: толстые концы, стрелки, буквы. Штрихпунктирное тело проводится штатным стилем `осевая`; буквы — штатный текст 5 мм (у встроенных букв `ICutLine` фиксированная высота 10 мм, поэтому они отключаются при необходимости).
 

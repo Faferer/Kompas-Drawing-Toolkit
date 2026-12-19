@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">Русский</a> · <strong>English</strong> · <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/releases/latest">Releases</a> · <a href="docs/HOWTO.md">Docs</a> · <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/issues/new">Issues</a>
+  <a href="README.md">Русский</a> · <strong>English</strong> · <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/releases/latest">Releases</a> · <a href="docs/HOWTO.md">Docs</a> · <a href="docs/DRAWING_GUIDE.md">Drawing guide</a> · <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/issues/new">Issues</a>
 </p>
 
 <p align="center">

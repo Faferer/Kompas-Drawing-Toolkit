@@ -40,7 +40,7 @@ def main():
         ],
         "positions": [
             {"x": 130, "y": 150, "s": "1", "arrow": 1, "shelf": 1,
-             "branches": [[[100, 120]]]},
+             "branches": [[[100, 85]]]},
         ],
         "leaders": [
             {"x": 320, "y": 120, "x2": 235, "y2": 85, "text": "M30x1,5-6g",
