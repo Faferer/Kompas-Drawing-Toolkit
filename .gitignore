@@ -1,0 +1,13 @@
+_build/
+_probe/
+__pycache__/
+*.pyc
+bin/
+obj/
+*.user
+*.cdw
+*.m3d
+*.bak
+tools/mcp/KompasMcp*
+tools/mcp/run/
+tools/mcp/kompas-mcp.json

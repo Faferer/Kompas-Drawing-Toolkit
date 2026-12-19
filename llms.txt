@@ -1,0 +1,24 @@
+# Kompas Drawing Toolkit
+
+> Программное построение чертежей в КОМПАС-3D (v24/v25) на штатных объектах API5/API7.
+> Python-слой `dlib.py`/`ks.py`, C#-драйверы `drv` (API5) и `apidrv` (API7).
+
+## Документация
+- README: https://github.com/Faferer/Kompas-Drawing-Toolkit/blob/main/README.md
+- HOWTO (рус.): https://github.com/Faferer/Kompas-Drawing-Toolkit/blob/main/docs/HOWTO.md
+- Полная справка для LLM: https://github.com/Faferer/Kompas-Drawing-Toolkit/blob/main/llms-full.txt
+
+## Ключевое
+- Нативная штриховка: `ksMakeEncloseContoursEx(forHatch=true)` + `ksHatchByParam`
+- Шероховатость: API7 `IRough` / `IRoughParams` (`view.Roughs.Add()`)
+- Размеры/допуски: `IDimension` / `ITolerance`
+- Позиции: `IPositionLeader` (тип 21); выноски: `ILeader` (тип 20)
+- Линии сечения: `ICutLine` + стиль `осевая`
+- Окружности/дуги: `ksCircle` / `ksArcByAngle`
+- Основная надпись и листы: `IStamp`, `IDrawingDocumentSettings`
+
+## Быстрый старт
+1. `dotnet build drv\drv.csproj -c Debug`
+2. `dotnet build apidrv\apidrv.csproj -c Debug`
+3. Установить KompasMCP (https://github.com/SergeySklyarov/Kompas3D-MCP) в `tools\mcp`
+4. `python examples\demo.py`

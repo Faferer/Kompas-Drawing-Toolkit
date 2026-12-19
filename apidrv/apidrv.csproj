@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <KompasDir Condition="'$(KompasDir)'==''">F:\kompas</KompasDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Interop.Kompas6API5">
+      <HintPath>$(KompasDir)\Libs\PolynomLib\Bin\Client\Interop.Kompas6API5.dll</HintPath>
+    </Reference>
+    <Reference Include="Interop.KompasAPI7">
+      <HintPath>$(KompasDir)\Libs\PolynomLib\Bin\Client\Interop.KompasAPI7.dll</HintPath>
+    </Reference>
+    <Reference Include="Interop.Kompas6Constants">
+      <HintPath>$(KompasDir)\Libs\PolynomLib\Bin\Client\Interop.Kompas6Constants.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

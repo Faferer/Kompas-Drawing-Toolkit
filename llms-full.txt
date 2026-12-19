@@ -1,0 +1,400 @@
+<p align="center">
+  <img src="assets/readme-banner.png" alt="Kompas Drawing Toolkit" width="100%">
+</p>
+
+<p align="center">
+  <strong>Русский</strong> · <a href="README.en.md">English</a> · <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/releases/latest">Скачать релиз</a> · <a href="docs/HOWTO.md">Документация</a> · <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/issues/new">Issues</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/releases/latest"><img src="https://img.shields.io/github/v/release/Faferer/Kompas-Drawing-Toolkit?style=flat-square&label=release&labelColor=080d0b&color=16a34a" alt="Release"></a>
+  <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Faferer/Kompas-Drawing-Toolkit/ci.yml?branch=main&style=flat-square&label=ci%20tests&labelColor=080d0b&color=16a34a" alt="CI Tests"></a>
+  <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/stargazers"><img src="https://img.shields.io/github/stars/Faferer/Kompas-Drawing-Toolkit?style=flat-square&label=stars&labelColor=080d0b&color=0d1612" alt="GitHub Stars"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0d1612?style=flat-square&labelColor=080d0b" alt="MIT License"></a>
+  <img src="https://img.shields.io/badge/KOMPAS--3D-v24%2Fv25-0d1612?style=flat-square&labelColor=080d0b&color=16a34a" alt="KOMPAS-3D">
+</p>
+
+Тулкит для программного построения машиностроительных чертежей в КОМПАС-3D из Python и C#. В отличие от «рисования линиями заднего плана», все элементы создаются штатными объектами КОМПАС через API5/API7: настоящая штриховка, знаки шероховатости, размеры с допусками, позиции, линии разреза/сечения, окружности, дуги, штриховые стили и поля основной надписи.
+
+Версия **0.1** — первая публичная сборка ядра и примеров. Проверено на КОМПАС-3D v25 x64, .NET 10 и Python 3.11.
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/shaft.png" alt="Эскиз вала"><br>
+      <sub>Вал: штатные размеры, допуски формы, шероховатость, дуги и штриховка</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/assembly.png" alt="Сборочный эскиз"><br>
+      <sub>Сборка: позиции, посадки, сечения, подшипники и колесо по ГОСТ</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/fits.png" alt="Схемы посадок"><br>
+      <sub>Схемы полей допусков со штатной штриховкой</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/spec.png" alt="Спецификация"><br>
+      <sub>Спецификация по ГОСТ 2.106, форма 1</sub>
+    </td>
+  </tr>
+</table>
+
+## Почему это не «костыли»
+
+Ядро умеет не только `отрезок()` и `текст()`, но и сложные встроенные объекты КОМПАС:
+
+| Что | Как создаётся | Где используется |
+|---|---|---|
+| Штриховка | `ksMakeEncloseContoursEx(forHatch=true)` + `ksHatchByParam` (API5) | сечения вала, все детали сборки, поля допусков |
+| Шероховатость | `view.Roughs.Add()` → `IRough` / `IRoughParams` (API7) | знаки `Ra`, угол 90°/−90° |
+| Размеры и допуски | `IDimension` + `IDimensionText`, `ITolerance`, отклонения | линейные, диаметральные, посадки |
+| Позиции | `IPositionLeader` (тип 21) | номера позиций с точками на контуре |
+| Выноски | `ILeader` (тип 20) | резьба, сварка, примечания |
+| Линии сечения | `ICutLine` (толстые концы + стрелки), тело — штатный стиль `осевая` | стрелки и обозначения разрезов |
+| Окружности и дуги | `ksCircle`, `ksArcByAngle` | пазы, окружности сечений, скругления |
+| Основная надпись | `IStamp` + `IDrawingDocumentSettings` | ячейки 1, 2, 6, 7, 8, 9, подписи, листы |
+
+## Быстрый старт и требования
+
+Нужны Windows 10/11 x64, установленный и лицензированный **КОМПАС-3D v24/v25** (минимум 3D-ядро и 2D-модуль), .NET 10 SDK, Python 3.10+ и сервер **KompasMCP** (отдельный проект: https://github.com/SergeySklyarov/Kompas3D-MCP).
+
+1. **Клонируйте репозиторий:**
+   ```powershell
+   git clone https://github.com/Faferer/Kompas-Drawing-Toolkit.git
+   cd Kompas-Drawing-Toolkit
+   ```
+2. **Соберите драйверы** (путь к КОМПАС можно переопределить параметром `-p:KompasDir=...`):
+   ```powershell
+   dotnet build drv\drv.csproj -c Debug
+   dotnet build apidrv\apidrv.csproj -c Debug
+   ```
+3. **Подключите KompasMCP:** распакуйте `KompasMcp.Host.exe` и соседние DLL в `tools\mcp` (или задайте переменные `KOMPAS_MCP_DIR` и `KOMPAS_MCP_CONFIG`). Скопируйте `tools\mcp\kompas-mcp.example.json` в `tools\mcp\kompas-mcp.json` и укажите свои `writable_roots` / `export_roots`.
+4. **Запустите пример:**
+   ```powershell
+   python examples\demo.py
+   ```
+   Он создаст лист А3, нарисует контуры, штатную штриховку, шероховатости, размеры, позицию, выноску и линию сечения, сохранит `_build\demo.cdw` и `_build\demo.png`.
+
+## Что умеет тулкит
+
+**Черчение и геометрия.** `dlib.Dwg` собирает JSON-операции: отрезки, полилинии, окружности, дуги (`ksArcByAngle`, направление ±1), текст с любым поворотом и привязкой, стрелки, слои/стили линий. Координаты — в миллиметрах, начало в левом нижнем углу листа; А3 альбомная: рамка 20…415 × 5…292, основная надпись 230…415 × 5…60.
+
+**Штриховка.** Нативный объект КОМПАС: Python задаёт точку внутри контура, шаг и угол, C#-драйвер вызывает `ksMakeEncloseContoursEx(..., forHatch=true)` и `ksHatchByParam`. Тонкие и размерные линии не ломают контур. Соседние детали штрихуются в разных направлениях/с разным шагом.
+
+**Размеры, допуски и посадки.** В `apidrv.DimsBuilder` — штатные API7-объекты: линейные и диаметральные размеры, поле допуска (`k6`, `H7/k6`), верхнее/нижнее отклонение, знак диаметра, размерные линии с выносом. Допуски формы/расположения (`ITolerance`) и базы; JSON задаёт положение рамки и точку-выноску.
+
+**Шероховатость.** API7 `IRough`: нативный знак с полкой и текстом, вращение через `Angle` (90° — верхняя поверхность, −90°/270° — нижняя, 180° — разворот). Старый самодельный знак из двух линий не используется.
+
+**Позиции и выноски.** API7 `IPositionLeader` (тип 21) — точки на контуре и полки; `ILeader` — обычные линии-выноски с текстом на полке и стрелкой. Поддерживаются несколько ответвлений.
+
+**Линии сечения.** API7 `ICutLine`: толстые концы, стрелки, буквы. Штрихпунктирное тело проводится штатным стилем `осевая`; буквы — штатный текст 5 мм (у встроенных букв `ICutLine` фиксированная высота 10 мм, поэтому они отключаются при необходимости).
+
+**Листы и основная надпись.** `IStamp`: номер, наименование, обозначение, масштаб, организация; `IDrawingDocumentSettings`: `SheetAutoCount`, `SheetsCount`, `SheetAutoNumber`, `SheetFirstNumber` для граф «Лист/Листов» без переименования документа.
+
+## Пример на Python
+
+```python
+import json, os, subprocess
+from dlib import Dwg, run
+from ks import KS
+
+d = Dwg("demo")
+d.poly([(50, 50), (150, 50), (150, 120), (50, 120)], True, "main")
+d.hatch([(50, 50), (150, 50), (150, 120), (50, 120)], 2.5, 45.0)  # штатная штриховка
+d.circle(210, 85, 25, "main")
+d.hatch_at(210, 85, 2.5, 135.0)
+
+api7 = {
+    "dims": [
+        {"x1": 50, "y1": 50, "x2": 150, "y2": 50, "x3": 100, "y3": 32},
+        {"x1": 210, "y1": 60, "x2": 210, "y2": 110, "x3": 198, "y3": 85, "sign": 1},
+    ],
+    "roughs": [
+        {"x": 70, "y": 120, "s": "Ra 1,6"},
+        {"x": 70, "y": 50, "s": "Ra 3,2", "angle": -90},
+    ],
+    "positions": [
+        {"x": 130, "y": 150, "s": "1", "arrow": 1, "shelf": 1, "branches": [[[100, 120]]]},
+    ],
+}
+
+k = KS()
+try:
+    k.connect()
+    k.call("kompas_create_document", {
+        "application_id": k.app, "kind": "drawing",
+        "sheet_format": "a3", "sheet_orientation": "landscape"})
+    k.refresh()
+    run(d.dump())
+    path = os.path.join("_build", "demo_api7.json")
+    json.dump(api7, open(path, "w", encoding="utf-8"), ensure_ascii=False)
+    subprocess.run(["dotnet", "run", "--no-build", "--", "dims", path],
+                   cwd="apidrv", check=True)
+    k.refresh()
+    k.op("kompas_save_document", {"target_path": os.path.join("_build", "demo.cdw")})
+finally:
+    k.close()
+```
+
+## Как устроено
+
+```text
+Kompas Drawing Toolkit/
+├─ dlib.py                 Python-слой: Dwg, операции, нативная штриховка, контуры
+├─ ks.py                   Клиент KompasMCP: подключение, создание/сохранение/экспорт
+├─ drv/                    C# API5-драйвер: линии, дуги, окружности, штриховка, разрезы
+│  ├─ Program.cs
+│  └─ drv.csproj
+├─ apidrv/                 C# API7-драйвер: размеры, допуски, шероховатость, позиции, выноски
+│  ├─ DimsBuilder.cs
+│  ├─ Program.cs
+│  └─ apidrv.csproj
+├─ tools/mcp/              Минимальный MCP-клиент и пример конфигурации KompasMCP
+├─ examples/demo.py        Полный демо-лист А3
+├─ docs/HOWTO.md           Установка, JSON-схемы, координаты, ГОСТ-примечания
+├─ tests/                  Юнит-тесты Python-слоя
+└─ .github/workflows/      CI: компиляция и тесты
+```
+
+<details>
+<summary>Команды и JSON-интерфейсы</summary>
+
+```powershell
+# геометрия и штриховка (API5)
+.\drv\bin\Debug\net10.0\drv.exe _build\script.json
+
+# размеры, допуски, шероховатость, позиции, выноски, линии сечения (API7)
+dotnet run --project apidrv\apidrv.csproj --no-build -- dims _build\apidrv.json
+```
+
+`dlib.Dwg.dump()` сохраняет JSON в `_build\<имя>.json`. Формат: `{"ops": [...], "save": ""}`. Операции: `line`, `poly`, `circle`, `arc`, `text`, `arrow`, `hatch`. API7-вход: `dims`, `tols`, `leaders`, `roughs`, `positions`, `cutlines`, `docsettings` — подробно в [docs/HOWTO.md](docs/HOWTO.md).
+
+Тесты Python-слоя: `python -m unittest discover -s tests -v`.
+
+</details>
+
+## Ограничения версии 0.1
+
+- Для API5/API7 нужны interop-сборки из установленного КОМПАС (`Interop.Kompas6API5.dll`, `Interop.Kompas6Constants.dll`, `Interop.KompasAPI7.dll`); путь по умолчанию `F:\kompas`, переопределяется свойством `KompasDir`.
+- Запуск и лицензирование КОМПАС обеспечивает KompasMCP; тулкит не содержит его бинарники и не заменяет лицензию КОМПАС.
+- Одна дуга КОМПАС строится в пределах 0…360°; дуги больше полукруга/через 0° разбиваются на две.
+- Высота букв `ICutLine` по умолчанию 10 мм; для 5-мм букв текст `ICutLine` отключается и ставится штатный текст.
+- Масштабированные местные сечения (например, 1:2) требуют масштабирования координат и ручного текста размера; авторазмер меряет чертёжную длину.
+
+## Лицензия и благодарности
+
+Код тулкита распространяется по лицензии **MIT** ([LICENSE](LICENSE)). Зависимость [Kompas3D-MCP](https://github.com/SergeySklyarov/Kompas3D-MCP) распространяется отдельно по MIT/Apache-2.0 и не входит в этот репозиторий. КОМПАС-3D и его SDK принадлежат АО «АСКОН».
+
+Справка для ИИ: [`llms.txt`](llms.txt) · [`llms-full.txt`](llms-full.txt)
+
+
+---
+
+# Kompas Drawing Toolkit — HOWTO
+
+## Требования
+
+- Windows x64, КОМПАС-3D v24/v25 (установленный и хотя бы раз запущенный пользователем — нужна регистрация COM).
+- .NET 10 SDK для сборки `drv` и `apidrv`.
+- Python 3.10+.
+- [KompasMCP](https://github.com/SergeySklyarov/Kompas3D-MCP): `KompasMcp.Host.exe` + DLL в `tools/mcp` (или `KOMPAS_MCP_DIR`).
+
+## Сборка драйверов
+
+```powershell
+dotnet build drv\drv.csproj -c Debug
+dotnet build apidrv\apidrv.csproj -c Debug
+```
+
+Путь к КОМПАС по умолчанию `F:\kompas`, меняется так:
+
+```powershell
+dotnet build apidrv\apidrv.csproj -c Debug -p:KompasDir="D:\KOMPAS"
+```
+
+## Конфигурация KompasMCP
+
+Скопируйте `tools\mcp\kompas-mcp.example.json` в `tools\mcp\kompas-mcp.json` и укажите каталоги, куда тулкиту разрешено писать:
+
+```json
+"writable_roots": ["C:\\work\\my-drawings"],
+"export_roots": ["C:\\work\\my-drawings"]
+```
+
+Если `KompasMcp.Host.exe` лежит в другом месте:
+
+```powershell
+$env:KOMPAS_MCP_DIR = "C:\tools\kompasmcp"
+$env:KOMPAS_MCP_CONFIG = "C:\tools\kompasmcp\kompas-mcp.json"
+```
+
+## Базовый сценарий
+
+```python
+import json, os, subprocess
+from dlib import Dwg, run
+from ks import KS
+
+k = KS()
+try:
+    k.connect()
+    k.call("kompas_create_document", {
+        "application_id": k.app, "kind": "drawing",
+        "sheet_format": "a3", "sheet_orientation": "landscape"})
+    k.refresh()
+    d = Dwg("demo")
+    d.poly([(50, 50), (150, 50), (150, 120), (50, 120)], True, "main")
+    d.hatch([(50, 50), (150, 50), (150, 120), (50, 120)], 2.5, 45.0)
+    run(d.dump())
+    k.refresh()
+    api7 = {"dims": [
+        {"x1": 50, "y1": 50, "x2": 150, "y2": 50, "x3": 100, "y3": 32}
+    ]}
+    p = os.path.join("_build", "demo_api7.json")
+    json.dump(api7, open(p, "w", encoding="utf-8"), ensure_ascii=False)
+    subprocess.run(["dotnet", "run", "--no-build", "--", "dims", p],
+                   cwd="apidrv", check=True)
+    k.refresh()
+    k.op("kompas_save_document", {"target_path": os.path.join("_build", "demo.cdw")})
+finally:
+    k.close()
+```
+
+## Координаты и формат листа
+
+- Миллиметры, начало координат — левый нижний угол листа (x вправо, y вверх).
+- A3 альбомная: 420 × 297, рамка 20…415 × 5…292, основная надпись 230…415 × 5…60.
+- A4 портретная (спецификация): 210 × 297, рамка 20…205 × 5…292, основная надпись 20…205 × 5…60.
+- По умолчанию `KompassMCP` создаёт А3; формат задаётся в `kompas_create_document`.
+
+## `dlib.Dwg` — API5-операции
+
+```python
+d = Dwg("scene")
+d.line(x1, y1, x2, y2, st="main")      # st: main, thin, axial, hidden, thick
+d.poly(pts, closed=True, st="main")
+d.circle(x, y, r, st="main")
+d.arc(x, y, r, a1, a2, st="main", direction=1)  # градусы, 1=CCW, -1=CW
+d.text(x, y, "Текст", h=3.5, al="l", vb="b", ang=0.0)  # al: l/c/r, vb: b/m/t
+d.arrow(x, y, ang, term=2, L=4.0)
+d.hatch(pts, step=2.5, angle=45.0)      # сам находит точку внутри контура
+d.hatch_at(x, y, step=2.5, angle=45.0)  # точка внутри замкнутого контура задаётся вручную
+run(d.dump())
+```
+
+### Штриховка
+
+`d.hatch` только вычисляет внутреннюю точку многоугольника и кладёт операцию `{"t":"hatch","x":...,"y":...,"step":...,"ang":...}`. Драйвер вызывает `ksMakeEncloseContoursEx(0, x, y, true)` (учитываются основные/утолщённые линии, тонкие не мешают) и `ksHatchByParam`.
+
+Внутри штрихуемой области не должно быть **основных** линий, режущих её на части (например, линия вала через шпонку). Либо разбейте область на несколько `hatch_at`, либо сделайте контур корректным (паз под шпонку).
+
+### Дуги
+
+`ksArcByAngle` принимает углы в градусах; при выходе за 360° КОМПАС обрезает дугу. Для дуг > 180° или переходящих через 0° стройте две дуги, например `arc(cx,cy,r,107.46,360)` + `arc(cx,cy,r,0,72.54)`.
+
+## `apidrv` — API7 JSON
+
+Запуск: `dotnet run --no-build -- dims path\to\json` из каталога `apidrv` (активный документ КОМПАС должен быть создан и открыт).
+
+Пример полного JSON:
+
+```json
+{
+  "dims": [
+    {"x1": 50, "y1": 50, "x2": 150, "y2": 50, "x3": 100, "y3": 32},
+    {"x1": 210, "y1": 60, "x2": 210, "y2": 110, "x3": 198, "y3": 85,
+     "sign": 1, "tol": "H7/k6"}
+  ],
+  "tols": [
+    {"x": 260, "y": 140, "x2": 210, "y2": 110, "sign": 23, "value": "0,01"}
+  ],
+  "leaders": [
+    {"x": 300, "y": 150, "x2": 270, "y2": 110, "text": "M30x1,5-6g",
+     "shelf": 1, "arrow": 2}
+  ],
+  "roughs": [
+    {"x": 70, "y": 120, "s": "Ra 1,6"},
+    {"x": 70, "y": 50, "s": "Ra 3,2", "angle": -90}
+  ],
+  "positions": [
+    {"x": 130, "y": 150, "s": "1", "arrow": 1, "shelf": 1,
+     "branches": [[[100, 120]]]}
+  ],
+  "cutlines": [
+    {"pts": [[80, 140], [80, 160]], "s": "А", "arrowpos": false,
+     "x1": 72, "y1": 145, "x2": 72, "y2": 163}
+  ],
+  "docsettings": {
+    "sheet_auto_number": true,
+    "sheet_first_number": 1,
+    "sheet_auto_count": false,
+    "sheets_count": 2
+  }
+}
+```
+
+### Поля `dims`
+
+| Ключ | Смысл |
+|---|---|
+| `x1,y1,x2,y2` | измеряемые точки |
+| `x3,y3` | точка на размерной линии |
+| `sign` | `1` — знак диаметра, `0` — без знака |
+| `tol` | текст поля допуска: `k6`, `H7/k6`, `js6`, `N9` |
+| `hi, lo` | верхнее/нижнее отклонение в мм (если заданы, выводятся в скобках) |
+
+Для горизонтального размера `y1 == y2`, для вертикального `x1 == x2`; иначе КОМПАС построит наклонный (aligned) размер.
+
+### `roughs`
+
+- `x, y` — точка касания знака; `s` — текст (`Ra 0,8`);
+- `angle` — угол оси знака: `90` (по умолчанию, верхняя поверхность), `-90`/`270` (нижняя поверхность), `180` — разворот. Свойство задаётся через позднее связывание, т.к. в interop `IRough.Angle` отсутствует;
+- `sign` — тип знака (0 — без обработки).
+
+### `positions`
+
+- `x, y` — начало полки; `s` — номер/текст позиции;
+- `shelf` — направление полки: `1` вправо, `-1` влево;
+- `arrow` — `1` точка, `2` стрелка;
+- `branches` — массив ответвлений; каждое ответвление — массив точек, последняя точка на контуре.
+
+### `cutlines`
+
+- `pts` — массив точек линии разреза;
+- `arrowpos` — сторона стрелок (`false` / `true`);
+- `s` — буква обозначения; `x1,y1,x2,y2` — координаты букв у первого и второго конца (необязательно; у встроенных букв высота 10 мм);
+- если `s` пустая строка — встроенный текст отключается, буквы ставятся отдельно штатным текстом нужной высоты.
+
+### `leaders`
+
+- `x, y` — начало полки; `x2, y2` — точка-стрелка на объекте;
+- `text` — текст на полке; `shelf` — направление полки; `arrow` — тип конца.
+
+### `docsettings`
+
+`SheetAutoCount=false, SheetsCount=2` задаёт общее число листов; затем ячейки 7/8 основной надписи (`kompas_set_title_block`) можно записать как `"1"/"2"` и `"2"`. Для одиночного листа графа «Лист» может не заполняться, «Листов» = 1.
+
+## Основная надпись (A3)
+
+Полезные координаты ячеек (рамка 230…415, 5…60):
+
+- ячейка 1 «Наименование»: x=295…365, y=40…55;
+- ячейка 2 «Обозначение»: x=365…415, y=40…55;
+- ячейка 6 «Масштаб»: x=340…365, y=30…35;
+- ячейки «Разраб./Пров.»: подписи — x=248…270, y=30…35 / 25…30, высота 2.5 мм;
+- ячейки 7/8 «Лист/Листов»: после `SheetAutoCount=false` доступны для записи.
+
+## ГОСТ-примечания
+
+- Подшипники качения на сборочном чертеже — упрощённо по ГОСТ 2.420-69 (прямоугольник с крестом, как в примере рис. 4.62); ГОСТ 8338-75 задаёт типоразмеры и обозначение.
+- Цилиндрическое зубчатое колесо в осевом разрезе — по ГОСТ 2.402-68: тело до окружности впадин заштриховано, зубья не штрихуются, делительная поверхность — штрихпунктир.
+- Соседние детали в сборке штрихуются в разных направлениях или с разным шагом (ГОСТ 2.306).
+- Размеры на схеме посадок: минус — только ASCII `-`, иначе шрифт КОМПАС может показать «квадрат» вместо глифа.
+
+## Отладка
+
+- `drv.exe` возвращает `ops ok=N fail=M`; при ошибке штриховки — `fail hatch: no closed contour at x,y` (не замкнут контур или внутри основная линия).
+- `apidrv` печатает `dims placed / tols placed / leaders placed / roughs placed / positions placed / cutlines placed`.
+- Если KOMPAS не найден — проверьте, что он запущен и зарегистрирован COM (`KOMPAS.Application.5` / `.7`).

@@ -1,0 +1,44 @@
+<p align="center">
+  <img src="assets/readme-banner.png" alt="Kompas Drawing Toolkit" width="100%">
+</p>
+
+<p align="center">
+  <a href="README.md">Русский</a> · <strong>English</strong> · <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/releases/latest">Releases</a> · <a href="docs/HOWTO.md">Docs</a> · <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/issues/new">Issues</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/releases/latest"><img src="https://img.shields.io/github/v/release/Faferer/Kompas-Drawing-Toolkit?style=flat-square&label=release&labelColor=080d0b&color=16a34a" alt="Release"></a>
+  <a href="https://github.com/Faferer/Kompas-Drawing-Toolkit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Faferer/Kompas-Drawing-Toolkit/ci.yml?branch=main&style=flat-square&label=ci%20tests&labelColor=080d0b&color=16a34a" alt="CI Tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0d1612?style=flat-square&labelColor=080d0b" alt="MIT License"></a>
+</p>
+
+Programmatic engineering-drawing toolkit for KOMPAS-3D, written in Python and C#. It creates **native KOMPAS objects** through API5/API7 instead of hand-drawn primitives: real hatching, roughness marks, dimensions with fits/tolerances, position leaders, cut lines, circles, arcs, line styles and title-block fields.
+
+Version **0.1** is the first public release. Tested with KOMPAS-3D v25 x64, .NET 10 and Python 3.11.
+
+## Features
+
+- **API5 driver (`drv`)**: line segments, polylines, circles, arcs, text, arrows, native hatching via `ksMakeEncloseContoursEx(forHatch=true)` + `ksHatchByParam`.
+- **API7 driver (`apidrv`)**: dimensions, tolerance frames, roughness signs (`IRough`/`IRoughParams`), position leaders (`IPositionLeader`), leaders (`ILeader`), cut lines (`ICutLine`), title block and sheet numbering settings.
+- **Python layer (`dlib.py`, `ks.py`)**: JSON scene builder, coordinate helpers, contour interior detection, ImageMagick/PIL export, KompasMCP client wrapper.
+- **GOST-oriented helpers**: simplified ball bearings (ГОСТ 2.420-69) and gear representations (ГОСТ 2.402-68) implemented with native geometry.
+
+## Quick start
+
+Requirements: Windows 10/11 x64, licensed KOMPAS-3D v24/v25, .NET 10 SDK, Python 3.10+, [Kompas3D-MCP](https://github.com/SergeySklyarov/Kompas3D-MCP).
+
+```powershell
+git clone https://github.com/Faferer/Kompas-Drawing-Toolkit.git
+cd Kompas-Drawing-Toolkit
+dotnet build drv\drv.csproj -c Debug
+dotnet build apidrv\apidrv.csproj -c Debug
+# unpack KompasMcp.Host.exe and DLLs into tools\mcp (or set KOMPAS_MCP_DIR)
+copy tools\mcp\kompas-mcp.example.json tools\mcp\kompas-mcp.json
+python examples\demo.py
+```
+
+Pass `-p:KompasDir="D:\KOMPAS"` to `dotnet build` if KOMPAS is installed elsewhere.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Kompas3D-MCP is a separate MIT/Apache-2.0 dependency and is not bundled. KOMPAS-3D and its SDK belong to ASCON.

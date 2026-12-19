@@ -1,0 +1,15 @@
+{
+  "read_only_roots": [],
+  "writable_roots": ["C:\\work\\kompas-demo"],
+  "export_roots": ["C:\\work\\kompas-demo"],
+  "allow_unc_paths": false,
+  "worker_path": null,
+  "worker_log_path": "C:\\Temp\\kompasmcp\\run\\worker.jsonl",
+  "log_path": "C:\\Temp\\kompasmcp\\run\\host.jsonl",
+  "journal_path": "C:\\Temp\\kompasmcp\\run\\operations.jsonl",
+  "queue_capacity": 64,
+  "sync_budget_ms": 40000,
+  "operation_budget_ms": 180000,
+  "control_copy_directory": "C:\\Temp\\kompasmcp\\run",
+  "update_check": false
+}
