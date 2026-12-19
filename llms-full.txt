@@ -1,4 +1,4 @@
-# Kompas Drawing Toolkit — full context
+# === README.md ===
 
 <p align="center">
   <img src="assets/readme-banner.png" alt="Kompas Drawing Toolkit" width="100%">
@@ -73,7 +73,12 @@
    dotnet build apidrv\apidrv.csproj -c Debug
    ```
 3. **Подключите KompasMCP:** распакуйте `KompasMcp.Host.exe` и соседние DLL в `tools\mcp` (или задайте переменные `KOMPAS_MCP_DIR` и `KOMPAS_MCP_CONFIG`). Скопируйте `tools\mcp\kompas-mcp.example.json` в `tools\mcp\kompas-mcp.json` и укажите свои `writable_roots` / `export_roots`.
-4. **Запустите пример:**
+4. **Проверьте версию KompasMCP** перед работой (и перед каждым запуском ИИ-агента):
+   ```powershell
+   python mcp_version_check.py
+   ```
+   Код `0` — установлена последняя версия; `1` — есть новый релиз (скрипт даст ссылку); `2` — проверить не удалось. `KS()` дополнительно пишет предупреждение в stderr, если Host устарел; кэш — `_build/mcp_version_cache.json` (6 ч), отключение — `KOMPAS_MCP_SKIP_VERSION_CHECK=1`.
+5. **Запустите пример:**
    ```powershell
    python examples\demo.py
    ```
@@ -94,6 +99,8 @@
 **Линии сечения.** API7 `ICutLine`: толстые концы, стрелки, буквы. Штрихпунктирное тело проводится штатным стилем `осевая`; буквы — штатный текст 5 мм (у встроенных букв `ICutLine` фиксированная высота 10 мм, поэтому они отключаются при необходимости).
 
 **Листы и основная надпись.** `IStamp`: номер, наименование, обозначение, масштаб, организация; `IDrawingDocumentSettings`: `SheetAutoCount`, `SheetsCount`, `SheetAutoNumber`, `SheetFirstNumber` для граф «Лист/Листов» без переименования документа.
+
+**Проверка версии KompasMCP.** `mcp_version_check.py` читает фактическую версию из MCP `serverInfo` и сравнивает с последним релизом `SergeySklyarov/Kompas3D-MCP` на GitHub; `KS()` вызывает проверку автоматически при инициализации.
 
 ## Пример на Python
 
@@ -146,6 +153,7 @@ finally:
 Kompas Drawing Toolkit/
 ├─ dlib.py                 Python-слой: Dwg, операции, нативная штриховка, контуры
 ├─ ks.py                   Клиент KompasMCP: подключение, создание/сохранение/экспорт
+├─ mcp_version_check.py     Проверка актуальности KompasMCP (GitHub Releases)
 ├─ drv/                    C# API5-драйвер: линии, дуги, окружности, штриховка, разрезы
 │  ├─ Program.cs
 │  └─ drv.csproj
@@ -194,7 +202,7 @@ python feedback.py pr --title "fix: ..." --description "..." --branch ai/fix-hat
 
 Правила для ИИ-агентов лежат в [AGENTS.md](AGENTS.md), шаблоны issue/PR — в `.github/`. Пришлите ссылку на созданный issue/PR в ответе пользователю.
 
-## Ограничения версии 0.1
+## Ограничения версии 0.1.x
 
 - Для API5/API7 нужны interop-сборки из установленного КОМПАС (`Interop.Kompas6API5.dll`, `Interop.Kompas6Constants.dll`, `Interop.KompasAPI7.dll`); путь по умолчанию `F:\kompas`, переопределяется свойством `KompasDir`.
 - Запуск и лицензирование КОМПАС обеспечивает KompasMCP; тулкит не содержит его бинарники и не заменяет лицензию КОМПАС.
@@ -209,7 +217,7 @@ python feedback.py pr --title "fix: ..." --description "..." --branch ai/fix-hat
 Справка для ИИ: [`llms.txt`](llms.txt) · [`llms-full.txt`](llms-full.txt)
 
 
----
+# === docs/HOWTO.md ===
 
 # Kompas Drawing Toolkit — HOWTO
 
@@ -437,7 +445,23 @@ run(d.dump())
 5. Не добавляйте AI/бот-трейлеры в коммиты и PR; автор — `git config` владельца. Секреты и домашние пути `feedback.py` маскирует автоматически.
 
 
----
+## Проверка версии Kompas3D-MCP
+
+Перед началом работы в КОМПАС (и перед запуском каждого ИИ-агента) выполните:
+
+```powershell
+python mcp_version_check.py          # человекочитаемо
+python mcp_version_check.py --json   # машинно
+```
+
+Коды возврата: `0` — установлена последняя версия; `1` — есть более новый релиз; `2` — проверить не удалось. Скрипт берёт фактическую версию из MCP `initialize` (`serverInfo.version`) и сравнивает с последним стабильным релизом `https://github.com/SergeySklyarov/Kompas3D-MCP/releases/latest`; результат кэшируется в `_build/mcp_version_cache.json` на 6 часов (`--no-cache` — обновить принудительно; `KOMPAS_MCP_SKIP_VERSION_CHECK=1` — пропустить; `KOMPAS_MCP_VERSION_TTL` — TTL в секундах).
+
+`KS()` при инициализации сам вызывает проверку и при устаревшей версии пишет предупреждение в `stderr` со ссылкой на новый релиз.
+
+Обновление: скачайте `Install-KompasMcp.ps1` и `KompasMCP-vX.Y.Z-win-x64.zip` из последнего релиза; запустите `Install-KompasMcp.ps1` или замените файлы в каталоге MCP (сохраняя свой `kompas-mcp.json`). Для проверки после обновления: `python mcp_version_check.py --no-cache`.
+
+
+# === docs/DRAWING_GUIDE.md ===
 
 # Как чертить «по красоте» — рекомендации для ИИ и людей
 
@@ -574,9 +598,14 @@ python feedback.py issue --title "..." --description "..." --log _build/run.log
 Если получилось добавить поддержку в тулкит — пришлите PR (`python feedback.py pr ...`) с тестом/демо и обновлённым `DRAWING_GUIDE.md`.
 
 
----
+# === AGENTS.md ===
 
 # AGENTS.md — Kompas Drawing Toolkit
+
+## Перед началом работы в КОМПАС
+1. Обязательно проверь версию Kompas3D-MCP: `python mcp_version_check.py` (или `--json`).
+2. Коды: `0` — последняя версия; `1` — есть новый релиз (сообщи пользователю ссылку и предложи/выполни обновление из `SergeySklyarov/Kompas3D-MCP` через `Install-KompasMcp.ps1`); `2` — проверить не удалось (сообщи, не блокируй работу без необходимости).
+3. `KS()` проверяет версию автоматически при инициализации и пишет предупреждение в `stderr`; кэш `_build/mcp_version_cache.json` (6 ч), пропуск — `KOMPAS_MCP_SKIP_VERSION_CHECK=1`.
 
 Навигация: `dlib.py` — геометрия/штриховка (API5), `apidrv/DimsBuilder.cs` — размеры/допуски/шероховатость/позиции/линии сечения/настройки листа (API7), `feedback.py` — issue/PR с диагностикой, `docs/DRAWING_GUIDE.md` — правила черчения и чек-лист, `docs/HOWTO.md` — установка и JSON-форматы.
 
@@ -599,3 +628,33 @@ python feedback.py issue --title "..." --description "..." --log _build/run.log
 
 ## Лицензия
 Проект распространяется под GNU GPL v3.0-or-later (`LICENSE`). Производные версии должны распространяться под той же лицензией с доступным исходным кодом.
+
+
+# === CHANGELOG.md ===
+
+# Changelog
+
+## 0.1.3
+- Проверка актуальности Kompas3D-MCP перед работой: `mcp_version_check.py` (GitHub Releases, кэш 6 ч, JSON/quiet/коды возврата).
+- `KS()` автоматически сверяет версию Host при инициализации и предупреждает об обновлении.
+- Документация и правила для ИИ обновлены; добавлены тесты.
+
+## 0.1.2
+
+- Лицензия переведена на GNU GPL v3.0-or-later (`LICENSE`).
+- Добавлен `feedback.py`: issue/PR с санитизацией путей и токенов, диагностикой, prefilled URL, `--dry-run`.
+- Добавлены `AGENTS.md`, шаблоны issue/PR, тесты feedback; документация обновлена под обратную связь ИИ.
+
+## 0.1.1 — 2026-12-19
+
+- Position leaders: endpoint dot moved **inside** part contours (GOST 2.109 clarity on assemblies).
+- `apidrv`: multi-point branches via `IBranchs.AddBranch`; `nominal` override for scaled views.
+- Removed legacy manual helpers from `dlib.py`; synced docs/examples/screenshots.
+- Added `docs/DRAWING_GUIDE.md` — AI/human drawing rules, hatching scheme, layout checklist.
+- Fixed title block author cells and sheet numbering in example drawings.
+
+## 0.1.0 — 2026-12-19
+
+- First public release: native KOMPAS API5/API7 drawing toolkit (hatch, roughness, dimensions,
+  tolerances, positions, cut lines, document settings), Python wrapper, KompasMCP integration,
+  examples, tests, CI, docs.

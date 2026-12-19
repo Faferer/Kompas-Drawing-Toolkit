@@ -2,8 +2,13 @@
 """Компактный клиент KompasMCP с автоподстановкой operation_id и ревизии."""
 import json, os, sys, uuid
 _HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, "tools", "mcp"))
 from mcp_client import Mcp
+try:
+    from mcp_version_check import warn_if_outdated
+except Exception:  # noqa: BLE001
+    warn_if_outdated = None
 
 OUT = _HERE
 
@@ -11,7 +16,14 @@ OUT = _HERE
 class KS:
     def __init__(self):
         self.m = Mcp()
-        self.m.init()
+        info = self.m.init() or {}
+        self.server_info = info.get("serverInfo", {}) if isinstance(info, dict) else {}
+        self.mcp_version = None
+        if warn_if_outdated is not None:
+            try:
+                self.mcp_version = warn_if_outdated(self.server_info.get("version"))
+            except Exception:  # noqa: BLE001
+                self.mcp_version = {"status": "unknown"}
         self.app = None
         self.doc = None
         self.rev = None

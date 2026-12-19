@@ -21,6 +21,7 @@ Version **0.1** is the first public release. Tested with KOMPAS-3D v25 x64, .NET
 - **API5 driver (`drv`)**: line segments, polylines, circles, arcs, text, arrows, native hatching via `ksMakeEncloseContoursEx(forHatch=true)` + `ksHatchByParam`.
 - **API7 driver (`apidrv`)**: dimensions, tolerance frames, roughness signs (`IRough`/`IRoughParams`), position leaders (`IPositionLeader`), leaders (`ILeader`), cut lines (`ICutLine`), title block and sheet numbering settings.
 - **Python layer (`dlib.py`, `ks.py`)**: JSON scene builder, coordinate helpers, contour interior detection, ImageMagick/PIL export, KompasMCP client wrapper.
+- **KompasMCP version check (`mcp_version_check.py`)**: compares the installed MCP server version with the latest `SergeySklyarov/Kompas3D-MCP` release; `KS()` warns automatically when outdated.
 - **GOST-oriented helpers**: simplified ball bearings (ГОСТ 2.420-69) and gear representations (ГОСТ 2.402-68) implemented with native geometry.
 
 ## Quick start
@@ -34,6 +35,7 @@ dotnet build drv\drv.csproj -c Debug
 dotnet build apidrv\apidrv.csproj -c Debug
 # unpack KompasMcp.Host.exe and DLLs into tools\mcp (or set KOMPAS_MCP_DIR)
 copy tools\mcp\kompas-mcp.example.json tools\mcp\kompas-mcp.json
+python mcp_version_check.py   # 0 = latest, 1 = update available, 2 = could not check
 python examples\demo.py
 ```
 

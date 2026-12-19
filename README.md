@@ -71,7 +71,12 @@
    dotnet build apidrv\apidrv.csproj -c Debug
    ```
 3. **Подключите KompasMCP:** распакуйте `KompasMcp.Host.exe` и соседние DLL в `tools\mcp` (или задайте переменные `KOMPAS_MCP_DIR` и `KOMPAS_MCP_CONFIG`). Скопируйте `tools\mcp\kompas-mcp.example.json` в `tools\mcp\kompas-mcp.json` и укажите свои `writable_roots` / `export_roots`.
-4. **Запустите пример:**
+4. **Проверьте версию KompasMCP** перед работой (и перед каждым запуском ИИ-агента):
+   ```powershell
+   python mcp_version_check.py
+   ```
+   Код `0` — установлена последняя версия; `1` — есть новый релиз (скрипт даст ссылку); `2` — проверить не удалось. `KS()` дополнительно пишет предупреждение в stderr, если Host устарел; кэш — `_build/mcp_version_cache.json` (6 ч), отключение — `KOMPAS_MCP_SKIP_VERSION_CHECK=1`.
+5. **Запустите пример:**
    ```powershell
    python examples\demo.py
    ```
@@ -92,6 +97,8 @@
 **Линии сечения.** API7 `ICutLine`: толстые концы, стрелки, буквы. Штрихпунктирное тело проводится штатным стилем `осевая`; буквы — штатный текст 5 мм (у встроенных букв `ICutLine` фиксированная высота 10 мм, поэтому они отключаются при необходимости).
 
 **Листы и основная надпись.** `IStamp`: номер, наименование, обозначение, масштаб, организация; `IDrawingDocumentSettings`: `SheetAutoCount`, `SheetsCount`, `SheetAutoNumber`, `SheetFirstNumber` для граф «Лист/Листов» без переименования документа.
+
+**Проверка версии KompasMCP.** `mcp_version_check.py` читает фактическую версию из MCP `serverInfo` и сравнивает с последним релизом `SergeySklyarov/Kompas3D-MCP` на GitHub; `KS()` вызывает проверку автоматически при инициализации.
 
 ## Пример на Python
 
@@ -144,6 +151,7 @@ finally:
 Kompas Drawing Toolkit/
 ├─ dlib.py                 Python-слой: Dwg, операции, нативная штриховка, контуры
 ├─ ks.py                   Клиент KompasMCP: подключение, создание/сохранение/экспорт
+├─ mcp_version_check.py     Проверка актуальности KompasMCP (GitHub Releases)
 ├─ drv/                    C# API5-драйвер: линии, дуги, окружности, штриховка, разрезы
 │  ├─ Program.cs
 │  └─ drv.csproj
@@ -192,7 +200,7 @@ python feedback.py pr --title "fix: ..." --description "..." --branch ai/fix-hat
 
 Правила для ИИ-агентов лежат в [AGENTS.md](AGENTS.md), шаблоны issue/PR — в `.github/`. Пришлите ссылку на созданный issue/PR в ответе пользователю.
 
-## Ограничения версии 0.1
+## Ограничения версии 0.1.x
 
 - Для API5/API7 нужны interop-сборки из установленного КОМПАС (`Interop.Kompas6API5.dll`, `Interop.Kompas6Constants.dll`, `Interop.KompasAPI7.dll`); путь по умолчанию `F:\kompas`, переопределяется свойством `KompasDir`.
 - Запуск и лицензирование КОМПАС обеспечивает KompasMCP; тулкит не содержит его бинарники и не заменяет лицензию КОМПАС.

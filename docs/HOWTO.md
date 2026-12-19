@@ -222,3 +222,19 @@ run(d.dump())
 3. Создайте issue: `python feedback.py issue --title "..." --description "..." --log _build/run.log` (при отсутствии `gh` скрипт печатает prefilled URL).
 4. Если проблему можно исправить в тулките — сделайте ветку и PR: `python feedback.py pr --title "fix: ..." --description "..." --branch ai/fix-topic --tests "python -m unittest discover -s tests -v"`.
 5. Не добавляйте AI/бот-трейлеры в коммиты и PR; автор — `git config` владельца. Секреты и домашние пути `feedback.py` маскирует автоматически.
+
+
+## Проверка версии Kompas3D-MCP
+
+Перед началом работы в КОМПАС (и перед запуском каждого ИИ-агента) выполните:
+
+```powershell
+python mcp_version_check.py          # человекочитаемо
+python mcp_version_check.py --json   # машинно
+```
+
+Коды возврата: `0` — установлена последняя версия; `1` — есть более новый релиз; `2` — проверить не удалось. Скрипт берёт фактическую версию из MCP `initialize` (`serverInfo.version`) и сравнивает с последним стабильным релизом `https://github.com/SergeySklyarov/Kompas3D-MCP/releases/latest`; результат кэшируется в `_build/mcp_version_cache.json` на 6 часов (`--no-cache` — обновить принудительно; `KOMPAS_MCP_SKIP_VERSION_CHECK=1` — пропустить; `KOMPAS_MCP_VERSION_TTL` — TTL в секундах).
+
+`KS()` при инициализации сам вызывает проверку и при устаревшей версии пишет предупреждение в `stderr` со ссылкой на новый релиз.
+
+Обновление: скачайте `Install-KompasMcp.ps1` и `KompasMCP-vX.Y.Z-win-x64.zip` из последнего релиза; запустите `Install-KompasMcp.ps1` или замените файлы в каталоге MCP (сохраняя свой `kompas-mcp.json`). Для проверки после обновления: `python mcp_version_check.py --no-cache`.

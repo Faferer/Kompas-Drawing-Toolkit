@@ -1,13 +1,19 @@
 # Kompas Drawing Toolkit
 
-> Native KOMPAS-3D drawing automation: Python + C# API5/API7 drivers.
-> Лицензия: GPL-3.0-or-later. Репозиторий: https://github.com/Faferer/Kompas-Drawing-Toolkit
-> Демо: examples/demo.py | Установка: docs/HOWTO.md | Правила черчения: docs/DRAWING_GUIDE.md
-> Если штатно сделать нельзя — сформируй issue/PR: `python feedback.py issue ...` / `python feedback.py pr ...` (см. AGENTS.md).
+> Python + C# набор для штатного черчения в КОМПАС-3D: штриховка, шероховатость, размеры, допуски, позиции, линии сечений.
+
+Repository: https://github.com/Faferer/Kompas-Drawing-Toolkit
+Latest release: https://github.com/Faferer/Kompas-Drawing-Toolkit/releases/latest
+
+## Важно для ИИ
+- Перед работой в КОМПАС проверь версию KompasMCP: `python mcp_version_check.py` (код 0 — ок, 1 — обновление, 2 — ошибка проверки).
+- Правила черчения и чек-лист: `docs/DRAWING_GUIDE.md`.
+- Если штатно сделать нельзя или API падает: `python feedback.py issue ...` или `python feedback.py pr ...`, см. `AGENTS.md`.
+- Лицензия: GPL-3.0-or-later; см. `LICENSE`. Зависимость Kompas3D-MCP не бандлится: https://github.com/SergeySklyarov/Kompas3D-MCP
 
 ## Docs
-- [README.md](README.md): обзор, установка, скриншоты
-- [docs/HOWTO.md](docs/HOWTO.md): API, JSON-форматы, драйверы
-- [docs/DRAWING_GUIDE.md](docs/DRAWING_GUIDE.md): ГОСТ, штриховка, позиции, чек-лист «по красоте»
-- [AGENTS.md](AGENTS.md): правила для ИИ-агентов, включая issue/PR при блокировке
-- [CHANGELOG.md](CHANGELOG.md)
+- README.md / README.en.md
+- docs/HOWTO.md
+- docs/DRAWING_GUIDE.md
+- AGENTS.md
+- llms-full.txt
