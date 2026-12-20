@@ -53,7 +53,8 @@ static class DimsBuilder
         }
 
         int n = 0;
-        foreach (var e in json.RootElement.GetProperty("dims").EnumerateArray())
+        if (json.RootElement.TryGetProperty("dims", out var dimsArr))
+        foreach (var e in dimsArr.EnumerateArray())
         {
             double g(JsonElement el, string k) =>
                 el.TryGetProperty(k, out var v) ? v.GetDouble() : 0.0;
@@ -100,6 +101,10 @@ static class DimsBuilder
                 txt.ToleranceOn = true;
                 txt.Tolerance = tol;
             }
+            if (e.TryGetProperty("no_dev", out var nd) && nd.GetBoolean())
+            {
+                txt.DeviationOn = false;
+            }
 
             if (txt is IDrawingObject dobj) dobj.Update();
             n++;
@@ -126,10 +131,62 @@ static class DimsBuilder
                 var tp = (IToleranceParam)t;
                 tp.Value = s(e, "value") ?? "";
                 if (e.TryGetProperty("sign", out var sg2)) tp.Sign = sg2.GetInt32();
+                var b1 = s(e, "base");
+                if (!string.IsNullOrEmpty(b1)) tp.BaseValue1.Str = b1;
+                var b2 = s(e, "base2");
+                if (!string.IsNullOrEmpty(b2)) tp.BaseValue2.Str = b2;
                 ((IDrawingObject)t).Update();
                 k++;
             }
             Console.WriteLine("tols placed: " + k + " branchs=" + (sym.Tolerances.Count > 0 ? (((sym.Tolerances.Tolerance[0] as IBranchs) != null) ? "yes" : "no") : "-"));
+        }
+
+        if (json.RootElement.TryGetProperty("bases", out var bases))
+        {
+            int k = 0;
+            foreach (var e in bases.EnumerateArray())
+            {
+                double g(JsonElement el, string key) =>
+                    el.TryGetProperty(key, out var v) ? v.GetDouble() : 0.0;
+                string s(JsonElement el, string key) =>
+                    el.TryGetProperty(key, out var v) ? v.GetString() : null;
+
+                var b = (IBase)sym.Bases.Add();
+                b.AutoSorted = false;
+                b.DrawType = e.TryGetProperty("draw_type", out var dt) ? dt.GetBoolean() : true;
+                b.X0 = g(e, "x0");
+                b.Y0 = g(e, "y0");
+                b.BranchX = g(e, "bx");
+                b.BranchY = g(e, "by");
+                b.Text.Str = s(e, "text") ?? "А";
+                ((IDrawingObject)b).Update();
+                k++;
+            }
+            Console.WriteLine("bases placed: " + k);
+        }
+
+        if (json.RootElement.TryGetProperty("stamp_cells", out var sc))
+        {
+            ILayoutSheet ls = doc.LayoutSheets.ItemByNumber[1];
+            if (ls == null)
+            {
+                foreach (var objSheet in doc.LayoutSheets)
+                {
+                    ls = objSheet as ILayoutSheet;
+                    if (ls != null) break;
+                }
+            }
+            var st = ls?.Stamp;
+            if (st != null)
+            {
+                foreach (var prop in sc.EnumerateObject())
+                {
+                    if (int.TryParse(prop.Name, out int cid))
+                        st.Text[cid].Str = prop.Value.GetString() ?? "";
+                }
+                st.Update();
+                Console.WriteLine("stamp_cells updated");
+            }
         }
 
         if (json.RootElement.TryGetProperty("leaders", out var leads))
