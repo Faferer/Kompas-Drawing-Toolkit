@@ -4,17 +4,28 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <AssemblyName>apidrv</AssemblyName>
+    <RootNamespace>apidrv</RootNamespace>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <KompasDir Condition="'$(KompasDir)'=='' and '$(KOMPAS_DIR)'!=''">$(KOMPAS_DIR)</KompasDir>
+    <KompasDir Condition="'$(KompasDir)'=='' and Exists('F:\kompas\Libs\PolynomLib\Bin\Client\Interop.KompasAPI7.dll')">F:\kompas</KompasDir>
+    <KompasDir Condition="'$(KompasDir)'=='' and Exists('C:\Program Files\ASCON\KOMPAS-3D v25\Libs\PolynomLib\Bin\Client\Interop.KompasAPI7.dll')">C:\Program Files\ASCON\KOMPAS-3D v25</KompasDir>
+    <KompasDir Condition="'$(KompasDir)'=='' and Exists('C:\Program Files\ASCON\KOMPAS-3D v24\Libs\PolynomLib\Bin\Client\Interop.KompasAPI7.dll')">C:\Program Files\ASCON\KOMPAS-3D v24</KompasDir>
     <KompasDir Condition="'$(KompasDir)'==''">F:\kompas</KompasDir>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Interop.Kompas6API5">
       <HintPath>$(KompasDir)\Libs\PolynomLib\Bin\Client\Interop.Kompas6API5.dll</HintPath>
+      <EmbedInteropTypes>false</EmbedInteropTypes>
     </Reference>
     <Reference Include="Interop.KompasAPI7">
       <HintPath>$(KompasDir)\Libs\PolynomLib\Bin\Client\Interop.KompasAPI7.dll</HintPath>
+      <EmbedInteropTypes>false</EmbedInteropTypes>
     </Reference>
     <Reference Include="Interop.Kompas6Constants">
       <HintPath>$(KompasDir)\Libs\PolynomLib\Bin\Client\Interop.Kompas6Constants.dll</HintPath>
+      <EmbedInteropTypes>false</EmbedInteropTypes>
     </Reference>
   </ItemGroup>
 </Project>

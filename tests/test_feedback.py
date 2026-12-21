@@ -12,10 +12,11 @@ spec.loader.exec_module(feedback)
 
 class FeedbackTests(unittest.TestCase):
     def test_sanitize_masks_tokens_and_home(self):
-        raw = f"{Path.home()}\\secret\\file.txt\nghp_1234567890abcdefXYZ"
+        raw = f"{Path.home()}\\secret\\file.txt\nghp_1234567890abcdefXYZ\napi_key=my_super_secret"
         clean = feedback.sanitize(raw)
         self.assertIn("~", clean)
         self.assertNotIn("ghp_", clean)
+        self.assertNotIn("my_super_secret", clean)
         self.assertNotIn(str(Path.home()), clean)
 
     def test_issue_url(self):

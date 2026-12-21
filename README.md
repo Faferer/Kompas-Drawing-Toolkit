@@ -16,7 +16,7 @@
 
 Тулкит для программного построения машиностроительных чертежей в КОМПАС-3D из Python и C#. В отличие от «рисования линиями заднего плана», все элементы создаются штатными объектами КОМПАС через API5/API7: настоящая штриховка, знаки шероховатости, размеры с допусками, позиции, линии разреза/сечения, окружности, дуги, штриховые стили и поля основной надписи.
 
-Версия **0.1** — первая публичная сборка ядра и примеров. Проверено на КОМПАС-3D v25 x64, .NET 10 и Python 3.11.
+Версия **0.2.1**. Проверено на КОМПАС-3D v25 x64, .NET 10 и Python 3.10+.
 
 <table>
   <tr>
@@ -54,7 +54,8 @@
 | Выноски | `ILeader` (тип 20) | резьба, сварка, примечания |
 | Линии сечения | `ICutLine` (толстые концы + стрелки), тело — штатный стиль `осевая` | стрелки и обозначения разрезов |
 | Окружности и дуги | `ksCircle`, `ksArcByAngle` | пазы, окружности сечений, скругления |
-| Основная надпись | `IStamp` + `IDrawingDocumentSettings` | ячейки 1, 2, 6, 7, 8, 9, подписи, листы |
+| Допуски формы и базы | `ITolerance` (`BaseValue1/2`) + `IBase` | рамки допусков и обозначения баз по ГОСТ Р 2.308-2023 |
+| Основная надпись | `IStamp` (`stamp_cells`) + `IDrawingDocumentSettings` | ячейки 1, 2, 6, 7, 8, 9, подписи, листы |
 
 ## Быстрый старт и требования
 
@@ -103,8 +104,7 @@
 ## Пример на Python
 
 ```python
-import json, os, subprocess
-from dlib import Dwg, run
+from dlib import Dwg, run, run_api7
 from ks import KS
 
 d = Dwg("demo")
@@ -127,22 +127,16 @@ api7 = {
     ],
 }
 
-k = KS()
-try:
+with KS() as k:
     k.connect()
     k.call("kompas_create_document", {
         "application_id": k.app, "kind": "drawing",
         "sheet_format": "a3", "sheet_orientation": "landscape"})
     k.refresh()
     run(d.dump())
-    path = os.path.join("_build", "demo_api7.json")
-    json.dump(api7, open(path, "w", encoding="utf-8"), ensure_ascii=False)
-    subprocess.run(["dotnet", "run", "--no-build", "--", "dims", path],
-                   cwd="apidrv", check=True)
+    run_api7(api7, name="demo_api7")
     k.refresh()
-    k.op("kompas_save_document", {"target_path": os.path.join("_build", "demo.cdw")})
-finally:
-    k.close()
+    k.op("kompas_save_document", {"target_path": "_build/demo.cdw"})
 ```
 
 ## Как устроено
@@ -177,7 +171,7 @@ Kompas Drawing Toolkit/
 dotnet run --project apidrv\apidrv.csproj --no-build -- dims _build\apidrv.json
 ```
 
-`dlib.Dwg.dump()` сохраняет JSON в `_build\<имя>.json`. Формат: `{"ops": [...], "save": ""}`. Операции: `line`, `poly`, `circle`, `arc`, `text`, `arrow`, `hatch`. API7-вход: `dims`, `tols`, `leaders`, `roughs`, `positions`, `cutlines`, `docsettings` — подробно в [docs/HOWTO.md](docs/HOWTO.md).
+`dlib.Dwg.dump()` сохраняет JSON в `_build\<имя>.json`. Формат: `{"ops": [...], "save": ""}`. Операции: `line`, `poly`, `circle`, `arc`, `text`, `arrow`, `point`, `tol`, `hatch`. API7-вход (`dlib.run_api7`): `dims`, `tols`, `bases`, `stamp_cells`, `leaders`, `roughs`, `positions`, `cutlines`, `docsettings` — подробно в [docs/HOWTO.md](docs/HOWTO.md).
 
 Тесты Python-слоя: `python -m unittest discover -s tests -v`.
 
@@ -200,9 +194,9 @@ python feedback.py pr --title "fix: ..." --description "..." --branch ai/fix-hat
 
 Правила для ИИ-агентов лежат в [AGENTS.md](AGENTS.md), шаблоны issue/PR — в `.github/`. Пришлите ссылку на созданный issue/PR в ответе пользователю.
 
-## Ограничения версии 0.1.x
+## Ограничения версии 0.2.x
 
-- Для API5/API7 нужны interop-сборки из установленного КОМПАС (`Interop.Kompas6API5.dll`, `Interop.Kompas6Constants.dll`, `Interop.KompasAPI7.dll`); путь по умолчанию `F:\kompas`, переопределяется свойством `KompasDir`.
+- Для API5/API7 нужны interop-сборки из установленного КОМПАС (`Interop.Kompas6API5.dll`, `Interop.Kompas6Constants.dll`, `Interop.KompasAPI7.dll`). Путь определяется в порядке: `-p:KompasDir=...`, переменная `KOMPAS_DIR`, `F:\kompas`, стандартные каталоги `C:\Program Files\ASCON\KOMPAS-3D v25` / `v24`.
 - Запуск и лицензирование КОМПАС обеспечивает KompasMCP; тулкит не содержит его бинарники и не заменяет лицензию КОМПАС.
 - Одна дуга КОМПАС строится в пределах 0…360°; дуги больше полукруга/через 0° разбиваются на две.
 - Высота букв `ICutLine` по умолчанию 10 мм; для 5-мм букв текст `ICutLine` отключается и ставится штатный текст.

@@ -1,6 +1,6 @@
 # Kompas Drawing Toolkit
 
-> Python + C# набор для штатного черчения в КОМПАС-3D: штриховка, шероховатость, размеры, допуски, позиции, линии сечений.
+> Python + C# набор (v0.2.1) для штатного черчения в КОМПАС-3D: штриховка, шероховатость, размеры с допусками и `no_dev`, рамки допусков и базы (`IBase`), `stamp_cells`, позиции, линии сечений.
 
 Repository: https://github.com/Faferer/Kompas-Drawing-Toolkit
 Latest release: https://github.com/Faferer/Kompas-Drawing-Toolkit/releases/latest
@@ -8,6 +8,7 @@ Latest release: https://github.com/Faferer/Kompas-Drawing-Toolkit/releases/lates
 ## Важно для ИИ
 - Перед работой в КОМПАС проверь версию KompasMCP: `python mcp_version_check.py` (код 0 — ок, 1 — обновление, 2 — ошибка проверки).
 - Правила черчения и чек-лист: `docs/DRAWING_GUIDE.md`.
+- Для API7 используй `dlib.run_api7(spec)` и контекстный менеджер `with KS() as k:`.
 - Если штатно сделать нельзя или API падает: `python feedback.py issue ...` или `python feedback.py pr ...`, см. `AGENTS.md`.
 - Лицензия: GPL-3.0-or-later; см. `LICENSE`. Зависимость Kompas3D-MCP не бандлится: https://github.com/SergeySklyarov/Kompas3D-MCP
 

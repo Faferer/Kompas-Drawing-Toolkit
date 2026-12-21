@@ -68,18 +68,20 @@ def installed_version(mcp_dir=None, timeout=20) -> dict:
     if host.exists() and cfg.exists():
         old_path = list(sys.path)
         try:
-            sys.path.insert(0, str(mcp_dir))
+            # mcp_client.py живёт в tools/mcp репозитория даже при внешнем KOMPAS_MCP_DIR.
+            toolkit_mcp_dir = str(ROOT / "tools" / "mcp")
+            if toolkit_mcp_dir not in sys.path:
+                sys.path.insert(0, toolkit_mcp_dir)
+            if str(mcp_dir) not in sys.path:
+                sys.path.insert(0, str(mcp_dir))
             from mcp_client import Mcp  # type: ignore
 
-            m = Mcp(exe=str(host), cfg=str(cfg))
-            try:
-                info = m.init()
+            with Mcp(exe=str(host), cfg=str(cfg)) as m:
+                info = m.init(timeout=timeout)
                 ver = (info or {}).get("serverInfo", {}).get("version")
                 if ver:
                     result.update(version=str(ver), source="mcp initialize")
                     return result
-            finally:
-                m.close()
         except Exception as exc:  # noqa: BLE001
             result["error"] = f"{type(exc).__name__}: {exc}"
         finally:
@@ -97,6 +99,8 @@ def installed_version(mcp_dir=None, timeout=20) -> dict:
             result["error"] = result["error"] or f"package-check.json: {exc}"
     if not host.exists():
         result["error"] = f"не найден {host}"
+    elif not cfg.exists() and not result["error"]:
+        result["error"] = f"не найден {cfg}"
     return result
 
 
@@ -110,7 +114,8 @@ def _read_cache(max_age: int = DEFAULT_TTL) -> dict | None:
         return None
     try:
         data = json.loads(p.read_text(encoding="utf-8"))
-        if max_age and (time.time() - float(data.get("checked_at", 0))) > max_age:
+        age = time.time() - float(data.get("checked_at", 0))
+        if max_age and (age < 0 or age > max_age):
             return None
         return data
     except Exception:  # noqa: BLE001
@@ -185,9 +190,7 @@ def warn_if_outdated(installed, quiet: bool = False, timeout: int = 4) -> dict:
         inst = str(installed or "").strip() or None
         lat = latest_version(use_cache=True, timeout=timeout)
         cmp = compare_versions(inst, lat.get("version")) if inst else None
-        if not inst:
-            status = "unknown"
-        elif cmp is None:
+        if not inst or cmp is None:
             status = "unknown"
         elif cmp < 0:
             status = "outdated"
@@ -212,7 +215,7 @@ def warn_if_outdated(installed, quiet: bool = False, timeout: int = 4) -> dict:
 
 
 def check(mcp_dir=None, use_cache: bool = True, timeout: int = 5) -> dict:
-    inst = installed_version(mcp_dir=mcp_dir)
+    inst = installed_version(mcp_dir=mcp_dir, timeout=max(timeout, 15))
     try:
         lat = latest_version(use_cache=use_cache, timeout=timeout)
     except Exception as exc:  # noqa: BLE001

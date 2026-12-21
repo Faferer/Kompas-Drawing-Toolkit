@@ -7,6 +7,10 @@
     <RootNamespace>drv</RootNamespace>
     <Platforms>x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>
+    <KompasDir Condition="'$(KompasDir)'=='' and '$(KOMPAS_DIR)'!=''">$(KOMPAS_DIR)</KompasDir>
+    <KompasDir Condition="'$(KompasDir)'=='' and Exists('F:\kompas\Libs\PolynomLib\Bin\Client\Interop.Kompas6API5.dll')">F:\kompas</KompasDir>
+    <KompasDir Condition="'$(KompasDir)'=='' and Exists('C:\Program Files\ASCON\KOMPAS-3D v25\Libs\PolynomLib\Bin\Client\Interop.Kompas6API5.dll')">C:\Program Files\ASCON\KOMPAS-3D v25</KompasDir>
+    <KompasDir Condition="'$(KompasDir)'=='' and Exists('C:\Program Files\ASCON\KOMPAS-3D v24\Libs\PolynomLib\Bin\Client\Interop.Kompas6API5.dll')">C:\Program Files\ASCON\KOMPAS-3D v24</KompasDir>
     <KompasDir Condition="'$(KompasDir)'==''">F:\kompas</KompasDir>
   </PropertyGroup>
   <ItemGroup>

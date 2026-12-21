@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import re
 import subprocess
@@ -78,7 +79,11 @@ def sanitize(text: object) -> str:
         r"\1[REDACTED]",
         value,
     )
-    value = re.sub(r"(?i)((?:token|password|secret)\s*[=:]\s*)\S+", r"\1[REDACTED]", value)
+    value = re.sub(
+        r"(?i)((?:token|password|secret|api[_-]?key)\s*[=:]\s*)\S+",
+        r"\1[REDACTED]",
+        value,
+    )
     return value
 
 
@@ -138,9 +143,19 @@ def collect_diagnostics(logs: Iterable[str] = ()) -> str:
     gh_version = _tool_version("gh")
     if gh_version:
         lines.append(f"- gh: `{sanitize(gh_version)}`")
+    def _driver_built(project: str, name: str) -> bool:
+        bin_dir = ROOT / project / "bin"
+        for plat in ("", "x64"):
+            base = bin_dir / plat if plat else bin_dir
+            for cfg in ("Debug", "Release"):
+                for ext in (".exe", ".dll"):
+                    if (base / cfg / "net10.0" / f"{name}{ext}").exists():
+                        return True
+        return False
+
     src_ok = {
-        "drv": (ROOT / "drv" / "bin" / "Debug" / "net10.0" / "drv.exe").exists(),
-        "apidrv": (ROOT / "apidrv" / "bin" / "Debug" / "net10.0" / "apidrv.dll").exists(),
+        "drv": _driver_built("drv", "drv"),
+        "apidrv": _driver_built("apidrv", "apidrv"),
     }
     lines.append(
         "- Drivers: "
@@ -195,10 +210,7 @@ def _gh_authenticated() -> bool:
         return False
     if run(["gh", "auth", "status"], timeout=30).returncode == 0:
         return True
-    return bool(
-        __import__("os").environ.get("GH_TOKEN")
-        or __import__("os").environ.get("GITHUB_TOKEN")
-    )
+    return bool(os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"))
 
 
 def create_issue(

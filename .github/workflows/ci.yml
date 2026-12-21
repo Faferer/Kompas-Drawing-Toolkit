@@ -11,5 +11,6 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install pillow
-      - run: python -m compileall -q dlib.py ks.py examples tests
+      - run: python -m compileall -q dlib.py ks.py feedback.py mcp_version_check.py tools examples tests
+      - run: python tools/build_llms_full.py --check
       - run: python -m unittest discover -s tests -v

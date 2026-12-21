@@ -14,13 +14,13 @@
 
 Programmatic engineering-drawing toolkit for KOMPAS-3D, written in Python and C#. It creates **native KOMPAS objects** through API5/API7 instead of hand-drawn primitives: real hatching, roughness marks, dimensions with fits/tolerances, position leaders, cut lines, circles, arcs, line styles and title-block fields.
 
-Version **0.1** is the first public release. Tested with KOMPAS-3D v25 x64, .NET 10 and Python 3.11.
+Version **0.2.1**. Tested with KOMPAS-3D v25 x64, .NET 10 and Python 3.10+.
 
 ## Features
 
 - **API5 driver (`drv`)**: line segments, polylines, circles, arcs, text, arrows, native hatching via `ksMakeEncloseContoursEx(forHatch=true)` + `ksHatchByParam`.
-- **API7 driver (`apidrv`)**: dimensions, tolerance frames, roughness signs (`IRough`/`IRoughParams`), position leaders (`IPositionLeader`), leaders (`ILeader`), cut lines (`ICutLine`), title block and sheet numbering settings.
-- **Python layer (`dlib.py`, `ks.py`)**: JSON scene builder, coordinate helpers, contour interior detection, ImageMagick/PIL export, KompasMCP client wrapper.
+- **API7 driver (`apidrv`)**: dimensions (with `no_dev` fits and `nominal` overrides), tolerance frames (with datum cells `base`/`base2`), datum bases (`IBase`), roughness signs (`IRough`/`IRoughParams`), position leaders (`IPositionLeader`), leaders (`ILeader`), cut lines (`ICutLine`), title-block `stamp_cells`, and sheet numbering settings.
+- **Python layer (`dlib.py`, `ks.py`)**: JSON scene builder, `run_api7()` helper, `point()`/`tol()`/`to_dict()`/`gost_num()`/`gost_text()`, interior contour point detection, context-managed KompasMCP client wrapper with safe attach-to-launch fallback (`KompasMcpError`).
 - **KompasMCP version check (`mcp_version_check.py`)**: compares the installed MCP server version with the latest `SergeySklyarov/Kompas3D-MCP` release; `KS()` warns automatically when outdated.
 - **GOST-oriented helpers**: simplified ball bearings (ГОСТ 2.420-69) and gear representations (ГОСТ 2.402-68) implemented with native geometry.
 
@@ -39,7 +39,7 @@ python mcp_version_check.py   # 0 = latest, 1 = update available, 2 = could not 
 python examples\demo.py
 ```
 
-Pass `-p:KompasDir="D:\KOMPAS"` to `dotnet build` if KOMPAS is installed elsewhere.
+Pass `-p:KompasDir="D:\KOMPAS"` (or set `KOMPAS_DIR`) to `dotnet build` if KOMPAS is installed elsewhere; standard ASCON v25/v24 paths and `F:\kompas` are auto-probed. See [docs/DRAWING_GUIDE.md](docs/DRAWING_GUIDE.md) and [docs/HOWTO.md](docs/HOWTO.md) for GOST layout rules and JSON schemas.
 
 ## Feedback and PRs from AI agents
 

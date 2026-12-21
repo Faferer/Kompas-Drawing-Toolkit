@@ -7,6 +7,6 @@ static class Ole32
     public static extern void GetActiveObject(ref Guid rclsid, IntPtr pvReserved,
         [MarshalAs(UnmanagedType.IUnknown)] out object ppunk);
 
-    [DllImport("ole32.dll")]
-    public static extern int CLSIDFromProgID([MarshalAs(UnmanagedType.LPWStr)] string progId, out Guid clsid);
+    [DllImport("ole32.dll", PreserveSig = false)]
+    public static extern void CLSIDFromProgID([MarshalAs(UnmanagedType.LPWStr)] string progId, out Guid clsid);
 }

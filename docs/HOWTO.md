@@ -16,7 +16,7 @@ dotnet build drv\drv.csproj -c Debug
 dotnet build apidrv\apidrv.csproj -c Debug
 ```
 
-Путь к КОМПАС по умолчанию `F:\kompas`, меняется так:
+Путь к КОМПАС ищется автоматически (`KOMPAS_DIR`, `F:\kompas`, стандартные каталоги `C:\Program Files\ASCON\KOMPAS-3D v25` / `v24`), а явно задаётся так:
 
 ```powershell
 dotnet build apidrv\apidrv.csproj -c Debug -p:KompasDir="D:\KOMPAS"
@@ -41,12 +41,10 @@ $env:KOMPAS_MCP_CONFIG = "C:\tools\kompasmcp\kompas-mcp.json"
 ## Базовый сценарий
 
 ```python
-import json, os, subprocess
-from dlib import Dwg, run
+from dlib import Dwg, run, run_api7
 from ks import KS
 
-k = KS()
-try:
+with KS() as k:
     k.connect()
     k.call("kompas_create_document", {
         "application_id": k.app, "kind": "drawing",
@@ -60,14 +58,9 @@ try:
     api7 = {"dims": [
         {"x1": 50, "y1": 50, "x2": 150, "y2": 50, "x3": 100, "y3": 32}
     ]}
-    p = os.path.join("_build", "demo_api7.json")
-    json.dump(api7, open(p, "w", encoding="utf-8"), ensure_ascii=False)
-    subprocess.run(["dotnet", "run", "--no-build", "--", "dims", p],
-                   cwd="apidrv", check=True)
+    run_api7(api7, name="demo_api7")
     k.refresh()
-    k.op("kompas_save_document", {"target_path": os.path.join("_build", "demo.cdw")})
-finally:
-    k.close()
+    k.op("kompas_save_document", {"target_path": "_build/demo.cdw"})
 ```
 
 ## Координаты и формат листа
@@ -75,7 +68,7 @@ finally:
 - Миллиметры, начало координат — левый нижний угол листа (x вправо, y вверх).
 - A3 альбомная: 420 × 297, рамка 20…415 × 5…292, основная надпись 230…415 × 5…60.
 - A4 портретная (спецификация): 210 × 297, рамка 20…205 × 5…292, основная надпись 20…205 × 5…60.
-- По умолчанию `KompassMCP` создаёт А3; формат задаётся в `kompas_create_document`.
+- По умолчанию `KompasMCP` создаёт А3; формат задаётся в `kompas_create_document`.
 
 ## `dlib.Dwg` — API5-операции
 
@@ -87,10 +80,14 @@ d.circle(x, y, r, st="main")
 d.arc(x, y, r, a1, a2, st="main", direction=1)  # градусы, 1=CCW, -1=CW
 d.text(x, y, "Текст", h=3.5, al="l", vb="b", ang=0.0)  # al: l/c/r, vb: b/m/t
 d.arrow(x, y, ang, term=2, L=4.0)
+d.point(x, y, ps=1)
+d.tol(x, y, "Ø45k6", "+0,018", "+0,002") # комбинированная запись в API5
 d.hatch(pts, step=2.5, angle=45.0)      # сам находит точку внутри контура
 d.hatch_at(x, y, step=2.5, angle=45.0)  # точка внутри замкнутого контура задаётся вручную
 run(d.dump())
 ```
+
+Переменные окружения для поиска драйверов: `KOMPAS_DRV`, `KOMPAS_APIDRV` (иначе автоматически ищутся в `bin/Debug` и `bin/Release`, включая `x64`).
 
 ### Штриховка
 
@@ -116,8 +113,14 @@ run(d.dump())
      "sign": 1, "tol": "H7/k6"}
   ],
   "tols": [
-    {"x": 260, "y": 140, "x2": 210, "y2": 110, "sign": 23, "value": "0,01"}
+    {"x": 260, "y": 140, "x2": 210, "y2": 110, "sign": 23, "value": "0,01", "base": "А"}
   ],
+  "bases": [
+    {"x0": 150, "y0": 50, "bx": 150, "by": 35, "text": "А"}
+  ],
+  "stamp_cells": {
+    "6": "1:1"
+  },
   "leaders": [
     {"x": 300, "y": 150, "x2": 270, "y2": 110, "text": "M30x1,5-6g",
      "shelf": 1, "arrow": 2}

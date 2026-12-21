@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1
+- `drv` (API5): исправлен расчёт ширины текста в операции `tol` (масштабирование `h / 5.0`), пропуск пустого `"save": ""`, возврат ненулевого кода при ошибках операций, проверка обязательных полей `pts`/`branches`, автоопределение `KompasDir` (через `-p:KompasDir`, `KOMPAS_DIR`, `F:\kompas`, стандартные каталоги ASCON v25/v24), убраны мёртвые переменные и неиспользуемые импорты.
+- `apidrv` (API7): `DimsBuilder.Run` возвращает код завершения (`0`/`1`/`2`/`3`/`4`) вместо тихого `0` при `attach fail`/`no doc`/`no symbols`; добавлены `try/catch` на каждую операцию, проверки на `null` для `BaseValue1/2`, `IBase.Text`, `stamp_cells`, предупреждение в `stderr` при недоступном `IRough.Angle`, `PreserveSig = false` на `CLSIDFromProgID`, платформа `x64`, автоопределение `KompasDir`.
+- `dlib.py`: ленивое создание `_build/`, поиск собранных `drv`/`apidrv` (`KOMPAS_DRV`, `KOMPAS_APIDRV`, `Debug`/`Release`, `x64`), добавлены `run_api7()`, `Dwg.to_dict()`, `Dwg.point()`, `Dwg.tol()`, `gost_text()`, `gost_num()`, `out_path` в `dump()`, исправлен `_point_in_poly` и пустой вход `_interior_point`.
+- `ks.py`: контекстный менеджер (`with KS() as k:`), класс ошибки `KompasMcpError`; `connect()` запускает новый экземпляр только при `APPLICATION_DISCONNECTED`/`kompas_process_not_running` (не плодит дубликаты при `AMBIGUOUS_APPLICATION`).
+- `mcp_version_check.py`: исправлен импорт `mcp_client` при внешнем `KOMPAS_MCP_DIR`, проброс `timeout` в `installed_version`/`Mcp.init()`, обработка отрицательного возраста кэша.
+- `tools/mcp/mcp_client.py`: версия клиента читается из `VERSION`, проверка существования `exe`/`cfg`, корректное закрытие stdin/процесса и контекстный менеджер.
+- `feedback.py`: обнаружение сборок `drv`/`apidrv` в `Debug`/`Release`/`x64`, редактирование `api_key`/`api-key`, чистый импорт `os`.
+- Документация, `examples/demo.py`, `tools/build_llms_full.py` и `llms-full.txt` приведены к `0.2.1` (исправлены опечатка `KompassMCP`, `ГОСТ 8338-75` -> `ГОСТ 8338-2022`, добавлены `bases`, `stamp_cells`, `no_dev`, `run_api7`); CI компилирует все Python-файлы и проверяет актуальность `llms-full.txt`.
+
 ## 0.2.0
 - `apidrv`: нативная поддержка баз (`bases` -> `IBase`, треугольник `(x0, y0)` + квадрат `(bx, by)`) и ячеек баз в допусках расположения (`tols[].base`, `base2` -> `IToleranceParam.BaseValue1/2`) по ГОСТ Р 2.308-2023.
 - `apidrv`: флаг `no_dev` в `dims` для скрытия числовых отклонений на сборочных чертежах (ГОСТ 2.307-2011).

@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 """Демо-лист А3: нативные объекты КОМПАС через API5 + API7."""
-import json
 import os
-import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -12,10 +10,10 @@ from dlib import Dwg
 from ks import KS
 
 OUT = os.path.join(ROOT, "_build")
-os.makedirs(OUT, exist_ok=True)
 
 
 def main():
+    os.makedirs(OUT, exist_ok=True)
     d = Dwg("demo")
     # геометрия (API5)
     d.line(50, 130, 230, 130, "axial")
@@ -52,8 +50,7 @@ def main():
         ],
     }
 
-    k = KS()
-    try:
+    with KS() as k:
         k.connect()
         k.call("kompas_create_document", {
             "application_id": k.app, "kind": "drawing",
@@ -61,15 +58,7 @@ def main():
         k.refresh()
         print(dlib.run(d.dump()))
 
-        apij = os.path.join(OUT, "demo_api7.json")
-        with open(apij, "w", encoding="utf-8") as f:
-            json.dump(api7, f, ensure_ascii=False, indent=2)
-
-        r = subprocess.run(
-            ["dotnet", "run", "--no-build", "--", "dims", apij],
-            cwd=os.path.join(ROOT, "apidrv"),
-            capture_output=True, text=True, encoding="utf-8", errors="replace")
-        print((r.stdout or r.stderr).strip())
+        print(dlib.run_api7(api7, name="demo_api7").strip())
         k.refresh()
 
         cdw = os.path.join(OUT, "demo.cdw")
@@ -81,8 +70,6 @@ def main():
             "long_side_px": 1600, "return_image_content": False})
         print("saved:", cdw)
         print("image:", png)
-    finally:
-        k.close()
 
 
 if __name__ == "__main__":

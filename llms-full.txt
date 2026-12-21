@@ -18,7 +18,7 @@
 
 Тулкит для программного построения машиностроительных чертежей в КОМПАС-3D из Python и C#. В отличие от «рисования линиями заднего плана», все элементы создаются штатными объектами КОМПАС через API5/API7: настоящая штриховка, знаки шероховатости, размеры с допусками, позиции, линии разреза/сечения, окружности, дуги, штриховые стили и поля основной надписи.
 
-Версия **0.1** — первая публичная сборка ядра и примеров. Проверено на КОМПАС-3D v25 x64, .NET 10 и Python 3.11.
+Версия **0.2.1**. Проверено на КОМПАС-3D v25 x64, .NET 10 и Python 3.10+.
 
 <table>
   <tr>
@@ -56,7 +56,8 @@
 | Выноски | `ILeader` (тип 20) | резьба, сварка, примечания |
 | Линии сечения | `ICutLine` (толстые концы + стрелки), тело — штатный стиль `осевая` | стрелки и обозначения разрезов |
 | Окружности и дуги | `ksCircle`, `ksArcByAngle` | пазы, окружности сечений, скругления |
-| Основная надпись | `IStamp` + `IDrawingDocumentSettings` | ячейки 1, 2, 6, 7, 8, 9, подписи, листы |
+| Допуски формы и базы | `ITolerance` (`BaseValue1/2`) + `IBase` | рамки допусков и обозначения баз по ГОСТ Р 2.308-2023 |
+| Основная надпись | `IStamp` (`stamp_cells`) + `IDrawingDocumentSettings` | ячейки 1, 2, 6, 7, 8, 9, подписи, листы |
 
 ## Быстрый старт и требования
 
@@ -105,8 +106,7 @@
 ## Пример на Python
 
 ```python
-import json, os, subprocess
-from dlib import Dwg, run
+from dlib import Dwg, run, run_api7
 from ks import KS
 
 d = Dwg("demo")
@@ -129,22 +129,16 @@ api7 = {
     ],
 }
 
-k = KS()
-try:
+with KS() as k:
     k.connect()
     k.call("kompas_create_document", {
         "application_id": k.app, "kind": "drawing",
         "sheet_format": "a3", "sheet_orientation": "landscape"})
     k.refresh()
     run(d.dump())
-    path = os.path.join("_build", "demo_api7.json")
-    json.dump(api7, open(path, "w", encoding="utf-8"), ensure_ascii=False)
-    subprocess.run(["dotnet", "run", "--no-build", "--", "dims", path],
-                   cwd="apidrv", check=True)
+    run_api7(api7, name="demo_api7")
     k.refresh()
-    k.op("kompas_save_document", {"target_path": os.path.join("_build", "demo.cdw")})
-finally:
-    k.close()
+    k.op("kompas_save_document", {"target_path": "_build/demo.cdw"})
 ```
 
 ## Как устроено
@@ -179,7 +173,7 @@ Kompas Drawing Toolkit/
 dotnet run --project apidrv\apidrv.csproj --no-build -- dims _build\apidrv.json
 ```
 
-`dlib.Dwg.dump()` сохраняет JSON в `_build\<имя>.json`. Формат: `{"ops": [...], "save": ""}`. Операции: `line`, `poly`, `circle`, `arc`, `text`, `arrow`, `hatch`. API7-вход: `dims`, `tols`, `leaders`, `roughs`, `positions`, `cutlines`, `docsettings` — подробно в [docs/HOWTO.md](docs/HOWTO.md).
+`dlib.Dwg.dump()` сохраняет JSON в `_build\<имя>.json`. Формат: `{"ops": [...], "save": ""}`. Операции: `line`, `poly`, `circle`, `arc`, `text`, `arrow`, `point`, `tol`, `hatch`. API7-вход (`dlib.run_api7`): `dims`, `tols`, `bases`, `stamp_cells`, `leaders`, `roughs`, `positions`, `cutlines`, `docsettings` — подробно в [docs/HOWTO.md](docs/HOWTO.md).
 
 Тесты Python-слоя: `python -m unittest discover -s tests -v`.
 
@@ -202,9 +196,9 @@ python feedback.py pr --title "fix: ..." --description "..." --branch ai/fix-hat
 
 Правила для ИИ-агентов лежат в [AGENTS.md](AGENTS.md), шаблоны issue/PR — в `.github/`. Пришлите ссылку на созданный issue/PR в ответе пользователю.
 
-## Ограничения версии 0.1.x
+## Ограничения версии 0.2.x
 
-- Для API5/API7 нужны interop-сборки из установленного КОМПАС (`Interop.Kompas6API5.dll`, `Interop.Kompas6Constants.dll`, `Interop.KompasAPI7.dll`); путь по умолчанию `F:\kompas`, переопределяется свойством `KompasDir`.
+- Для API5/API7 нужны interop-сборки из установленного КОМПАС (`Interop.Kompas6API5.dll`, `Interop.Kompas6Constants.dll`, `Interop.KompasAPI7.dll`). Путь определяется в порядке: `-p:KompasDir=...`, переменная `KOMPAS_DIR`, `F:\kompas`, стандартные каталоги `C:\Program Files\ASCON\KOMPAS-3D v25` / `v24`.
 - Запуск и лицензирование КОМПАС обеспечивает KompasMCP; тулкит не содержит его бинарники и не заменяет лицензию КОМПАС.
 - Одна дуга КОМПАС строится в пределах 0…360°; дуги больше полукруга/через 0° разбиваются на две.
 - Высота букв `ICutLine` по умолчанию 10 мм; для 5-мм букв текст `ICutLine` отключается и ставится штатный текст.
@@ -223,8 +217,6 @@ python feedback.py pr --title "fix: ..." --description "..." --branch ai/fix-hat
 
 > Правила компоновки, ГОСТ-оформления и «красоты» — в [DRAWING_GUIDE.md](DRAWING_GUIDE.md).
 
-> Правила компоновки, ГОСТ-оформления и «красоты» — в [DRAWING_GUIDE.md](DRAWING_GUIDE.md).
-
 ## Требования
 
 - Windows x64, КОМПАС-3D v24/v25 (установленный и хотя бы раз запущенный пользователем — нужна регистрация COM).
@@ -239,7 +231,7 @@ dotnet build drv\drv.csproj -c Debug
 dotnet build apidrv\apidrv.csproj -c Debug
 ```
 
-Путь к КОМПАС по умолчанию `F:\kompas`, меняется так:
+Путь к КОМПАС ищется автоматически (`KOMPAS_DIR`, `F:\kompas`, стандартные каталоги `C:\Program Files\ASCON\KOMPAS-3D v25` / `v24`), а явно задаётся так:
 
 ```powershell
 dotnet build apidrv\apidrv.csproj -c Debug -p:KompasDir="D:\KOMPAS"
@@ -264,12 +256,10 @@ $env:KOMPAS_MCP_CONFIG = "C:\tools\kompasmcp\kompas-mcp.json"
 ## Базовый сценарий
 
 ```python
-import json, os, subprocess
-from dlib import Dwg, run
+from dlib import Dwg, run, run_api7
 from ks import KS
 
-k = KS()
-try:
+with KS() as k:
     k.connect()
     k.call("kompas_create_document", {
         "application_id": k.app, "kind": "drawing",
@@ -283,14 +273,9 @@ try:
     api7 = {"dims": [
         {"x1": 50, "y1": 50, "x2": 150, "y2": 50, "x3": 100, "y3": 32}
     ]}
-    p = os.path.join("_build", "demo_api7.json")
-    json.dump(api7, open(p, "w", encoding="utf-8"), ensure_ascii=False)
-    subprocess.run(["dotnet", "run", "--no-build", "--", "dims", p],
-                   cwd="apidrv", check=True)
+    run_api7(api7, name="demo_api7")
     k.refresh()
-    k.op("kompas_save_document", {"target_path": os.path.join("_build", "demo.cdw")})
-finally:
-    k.close()
+    k.op("kompas_save_document", {"target_path": "_build/demo.cdw"})
 ```
 
 ## Координаты и формат листа
@@ -298,7 +283,7 @@ finally:
 - Миллиметры, начало координат — левый нижний угол листа (x вправо, y вверх).
 - A3 альбомная: 420 × 297, рамка 20…415 × 5…292, основная надпись 230…415 × 5…60.
 - A4 портретная (спецификация): 210 × 297, рамка 20…205 × 5…292, основная надпись 20…205 × 5…60.
-- По умолчанию `KompassMCP` создаёт А3; формат задаётся в `kompas_create_document`.
+- По умолчанию `KompasMCP` создаёт А3; формат задаётся в `kompas_create_document`.
 
 ## `dlib.Dwg` — API5-операции
 
@@ -310,10 +295,14 @@ d.circle(x, y, r, st="main")
 d.arc(x, y, r, a1, a2, st="main", direction=1)  # градусы, 1=CCW, -1=CW
 d.text(x, y, "Текст", h=3.5, al="l", vb="b", ang=0.0)  # al: l/c/r, vb: b/m/t
 d.arrow(x, y, ang, term=2, L=4.0)
+d.point(x, y, ps=1)
+d.tol(x, y, "Ø45k6", "+0,018", "+0,002") # комбинированная запись в API5
 d.hatch(pts, step=2.5, angle=45.0)      # сам находит точку внутри контура
 d.hatch_at(x, y, step=2.5, angle=45.0)  # точка внутри замкнутого контура задаётся вручную
 run(d.dump())
 ```
+
+Переменные окружения для поиска драйверов: `KOMPAS_DRV`, `KOMPAS_APIDRV` (иначе автоматически ищутся в `bin/Debug` и `bin/Release`, включая `x64`).
 
 ### Штриховка
 
@@ -339,8 +328,14 @@ run(d.dump())
      "sign": 1, "tol": "H7/k6"}
   ],
   "tols": [
-    {"x": 260, "y": 140, "x2": 210, "y2": 110, "sign": 23, "value": "0,01"}
+    {"x": 260, "y": 140, "x2": 210, "y2": 110, "sign": 23, "value": "0,01", "base": "А"}
   ],
+  "bases": [
+    {"x0": 150, "y0": 50, "bx": 150, "by": 35, "text": "А"}
+  ],
+  "stamp_cells": {
+    "6": "1:1"
+  },
   "leaders": [
     {"x": 300, "y": 150, "x2": 270, "y2": 110, "text": "M30x1,5-6g",
      "shelf": 1, "arrow": 2}
@@ -375,8 +370,21 @@ run(d.dump())
 | `sign` | `1` — знак диаметра, `0` — без знака |
 | `tol` | текст поля допуска: `k6`, `H7/k6`, `js6`, `N9` |
 | `hi, lo` | верхнее/нижнее отклонение в мм (если заданы, выводятся в скобках) |
+| `no_dev` | `true` — скрыть числовые отклонения, оставить только поле допуска (для сборочных чертежей по ГОСТ 2.307-2011) |
 | `nominal` | переопределить числовое значение (через `AutoNominalValue=false; NominalValue=...`) — для масштабированных видов |
-| `nominal` | переопределить числовое значение (через `AutoNominalValue=false; NominalValue=...`) — для масштабированных видов |
+
+> Примечание: поле `tol` со строкой посадки через дробь (`N9/h9`, `H7/js6`) визуально отображается на чертеже корректно, но в панели свойств КОМПАС показывает предупреждение «установленный класс допуска не существует», так как справочник ожидает одно поле допуска.
+
+### `tols` и `bases` (ГОСТ Р 2.308-2023)
+
+- `tols`: `x, y` — угол рамки; `x2, y2` — точка на элементе; `sign` — код знака (`23` цилиндричность, `19` симметричность, `29` торцовое биение); `value` — допуск (`"0,02"`); `base` / `base2` — необязательные буквы баз (третья и четвёртая ячейки рамки).
+- `bases`: штатное обозначение базы (`IBase`): `x0, y0` — треугольник на поверхности/размерной линии; `bx, by` — квадрат с буквой снаружи; `text` — буква базы (`"В"`, `"Г"`).
+
+### `stamp_cells`
+
+Словарь `{номер_графы: строка}` для прямой записи или очистки граф основной надписи (`IStamp.Text[id].Str`), например `{"6": ""}` (убрать масштаб в спецификации) или `{"6": "Б/М", "7": "2", "8": "3"}` (работает и на листах с `SheetFirstNumber > 1`).
+
+Секция `dims` в JSON необязательна — можно передать только `stamp_cells`, `docsettings` или `bases`.
 
 Для горизонтального размера `y1 == y2`, для вертикального `x1 == x2`; иначе КОМПАС построит наклонный (aligned) размер.
 
@@ -422,7 +430,7 @@ run(d.dump())
 
 ## ГОСТ-примечания
 
-- Подшипники качения на сборочном чертеже — упрощённо по ГОСТ 2.420-69 (прямоугольник с крестом, как в примере рис. 4.62); ГОСТ 8338-75 задаёт типоразмеры и обозначение.
+- Подшипники качения на сборочном чертеже — упрощённо по ГОСТ 2.420-69 (прямоугольник с крестом, как в примере рис. 4.62); ГОСТ 8338-2022 и ГОСТ 520-2011 задают типоразмеры, классы точности и обозначение.
 - Цилиндрическое зубчатое колесо в осевом разрезе — по ГОСТ 2.402-68: тело до окружности впадин заштриховано, зубья не штрихуются, делительная поверхность — штрихпунктир.
 - Соседние детали в сборке штрихуются в разных направлениях или с разным шагом (ГОСТ 2.306).
 - Размеры на схеме посадок: минус — только ASCII `-`, иначе шрифт КОМПАС может показать «квадрат» вместо глифа.
@@ -507,6 +515,7 @@ python mcp_version_check.py --json   # машинно
   (либо одна образмеривается как справочная).
 - Диаметры на валу можно ставить вертикально внутри контура с `sign=1` — как в учебных примерах.
 - Точно указывайте `hi/lo` в мм; для полей допусков вида `H7/k6` — `tol`.
+- Для сборочных чертежей используйте `no_dev: true` с `tol`, чтобы скрывать числовые отклонения и показывать только посадку (ГОСТ 2.307-2011).
 - Для видов не в масштабе 1:1 задавайте `nominal` (штатный размер с переопределённым значением),
   а не рисуйте размер вручную.
 - Не допускайте «висячих» выносных линий: точки размера — на контурах/характерных точках;
@@ -514,10 +523,12 @@ python mcp_version_check.py --json   # машинно
 - Для малых размеров (паз 12, шпонка) КОМПАС сам выносит текст на полку влево/вправо — проверьте,
   что полка не пересекает соседние размеры/рамку.
 
-## Допуски формы и расположения
+## Допуски формы, расположения и базы (ГОСТ Р 2.308-2023)
 
 - Только штатные рамки API7 (`tols`), знаки: `23` цилиндричность, `19` симметричность,
   `29` торцовое биение, `28` радиальное биение.
+- Базы ставьте штатным `IBase` (`bases`), треугольник `(x0, y0)` — на поверхности/размерной линии,
+  квадрат `(bx, by)` — снаружи; ссылки на базы в рамке допуска передавайте через `base` / `base2`.
 - Рамка ставится в свободное поле, выноска-стрелка — на поверхность/ось, не «в воздух».
 - Значения — с запятой (`0,008`), единицы мм опускаются по ГОСТ.
 
@@ -552,8 +563,8 @@ python mcp_version_check.py --json   # машинно
 ## Сборочный чертёж: подшипники и колёса
 
 - Подшипники качения — упрощённо по ГОСТ 2.420-69: прямоугольник (ширина B × радиальная толщина)
-  с крестом, без штриховки (в методичке крест диагональный). ГОСТ 8338-75 — только обозначение
-  и размеры подшипника.
+  с крестом, без штриховки (в методичке крест диагональный). ГОСТ 8338-2022 и ГОСТ 520-2011 задают
+  типоразмеры, классы точности и обозначение подшипника.
 - Цилиндрическое колесо — по ГОСТ 2.402-68: тело заштриховано до окружности впадин; зубья в осевом
   разрезе не штрихуются; делительная — штрихпунктир; окружности вершин/впадин — основная линия.
 - Шпонка: паз должен быть вырезан в валу/ступице, а не перечёркивать штриховку линией вала.
@@ -563,7 +574,7 @@ python mcp_version_check.py --json   # машинно
 - Фамилии — в графы «Разраб.»/«Пров.», а не поверх линий:
   А3: `x=248`, строки `30…35` и `25…30`, высота 2,5 мм; А4: `x=38`, те же строки.
 - Номер листа и число листов — в графах «Лист»/«Листов»: `IDrawingDocumentSettings`
-  (`SheetAutoCount=false`, `SheetsCount=2`), затем ячейки 7/8 (`kompas_set_title_block`).
+  (`SheetAutoCount=false`, `SheetsCount=2`), затем ячейки 7/8 (`stamp_cells` в `apidrv` или `kompas_set_title_block`).
 - Название документа не должно содержать «лист 1/2» — для этого есть графы.
 - «БЧ» — в графе «Формат»; стандартные изделия — по алфавиту; разделы спецификации — с подчёркиванием.
 
@@ -628,33 +639,3 @@ python feedback.py issue --title "..." --description "..." --log _build/run.log
 
 ## Лицензия
 Проект распространяется под GNU GPL v3.0-or-later (`LICENSE`). Производные версии должны распространяться под той же лицензией с доступным исходным кодом.
-
-
-# === CHANGELOG.md ===
-
-# Changelog
-
-## 0.1.3
-- Проверка актуальности Kompas3D-MCP перед работой: `mcp_version_check.py` (GitHub Releases, кэш 6 ч, JSON/quiet/коды возврата).
-- `KS()` автоматически сверяет версию Host при инициализации и предупреждает об обновлении.
-- Документация и правила для ИИ обновлены; добавлены тесты.
-
-## 0.1.2
-
-- Лицензия переведена на GNU GPL v3.0-or-later (`LICENSE`).
-- Добавлен `feedback.py`: issue/PR с санитизацией путей и токенов, диагностикой, prefilled URL, `--dry-run`.
-- Добавлены `AGENTS.md`, шаблоны issue/PR, тесты feedback; документация обновлена под обратную связь ИИ.
-
-## 0.1.1 — 2026-12-19
-
-- Position leaders: endpoint dot moved **inside** part contours (GOST 2.109 clarity on assemblies).
-- `apidrv`: multi-point branches via `IBranchs.AddBranch`; `nominal` override for scaled views.
-- Removed legacy manual helpers from `dlib.py`; synced docs/examples/screenshots.
-- Added `docs/DRAWING_GUIDE.md` — AI/human drawing rules, hatching scheme, layout checklist.
-- Fixed title block author cells and sheet numbering in example drawings.
-
-## 0.1.0 — 2026-12-19
-
-- First public release: native KOMPAS API5/API7 drawing toolkit (hatch, roughness, dimensions,
-  tolerances, positions, cut lines, document settings), Python wrapper, KompasMCP integration,
-  examples, tests, CI, docs.
