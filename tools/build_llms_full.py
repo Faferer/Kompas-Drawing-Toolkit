@@ -31,6 +31,12 @@ def render() -> str:
 
 
 def main(argv=None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
     ap = argparse.ArgumentParser(description="Собрать или проверить llms-full.txt")
     ap.add_argument("--check", action="store_true", help="проверить актуальность без записи")
     args = ap.parse_args(argv)
